@@ -1,0 +1,37 @@
+---
+title: Finding needles in the haystack with the help of NovaSBE
+date: 2026-10-30T10:00:00
+draft: true
+description: "NovaSBE Business Analytics students are helping us map how molecules, genes and diseases connect across the research we track, to find leads worth testing."
+author: "Bruno Amaral"
+kicker: Summary
+image: NovaSBE.jpg
+image_caption: campus
+image_anchor: Top
+tags:
+  - brain-regeneration
+  - novasbe
+  - ai
+toc: false
+options:
+  header: small
+---
+
+There are over 60 new articles on our website every day. Imagine connecting research from different people and using their findings to generate a hypothesis for new medications, or even a cure. 
+
+That's what the students from the [NovaSBE Business Analytics Master programme](https://www.novasbe.unl.pt/en/programs/masters/business-analytics/overview) will help us achieve.
+
+Our website uses [GregoryAi](https://gregory-ai.com/) to find and index research in real-time. And in 2023, partnering with NovaSBE helped us improve the Machine Learning models that find the best science papers as they are published.
+
+This time, we will analyse the abstracts to identify cells, novel molecules, and other biological entities, as well as how they interact.
+
+![entity extraction diagram](entity-extraction.svg)
+
+This information lets us build new tools for researchers, clinicians and patients:
+
+* Spot findings across different research labs. If one study shows that a molecule blocks a gene, and another links that same gene to myelin repair, we can put the two side by side as a hypothesis worth testing.  
+* See which drugs and molecules keep showing up as helpful against a disease.  
+* Follow how the evidence for a link changes over time. For example, how many studies connect metformin to myelin repair.  
+* Ask an AI assistant connected to [our MCP server](/news/gregoryai-now-lets-you-connect-any-ai-assistant-to-our-website/) questions such as "which molecules are linked to myelin repair in human studies?"
+
+We couldn't be more thankful to [Leid Zejnilovic](https://www.linkedin.com/in/leid-zejnilovic-78a0a15/), [Bruna Riboldi](https://www.linkedin.com/in/bruna-riboldi-47934656/), [Susana Lavado](https://www.linkedin.com/in/slavado/) and the whole team from the Data, Operations & Technology Knowledge Center. With their help, we are doing a little bit more to speed up research into brain regeneration.
