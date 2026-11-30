@@ -68,10 +68,34 @@ function toPlainText(str) {
 }
 
 // Drop Markdown list markers ("- ", "* ", "1. ") from the start of each line, so
-// an editor's list reads as words in a meta description. Same as
-// BR.stripListMarkers in br-utils.js.
+// an editor's list reads as words in a meta description. Same line rules as
+// listLines() in br-utils.js: a numbered line other than "1." only counts after
+// a blank line or another numbered item ("1990. was…" stays), and "* p<0.05"
+// is a significance footnote, not a bullet.
+const MD_BULLET = /^\s*([-*+])\s+(.*)$/;
+const MD_NUMBER = /^\s*(\d{1,9})[.)]\s+(.*)$/;
+const P_VALUE = /^p\s*[<>=≤≥]/i;
+
 function stripListMarkers(str) {
-	return String(str == null ? '' : str).replace(/^[ \t]*(?:[-*+]|\d{1,9}[.)])[ \t]+/gm, '');
+	if (str == null) return '';
+	let prev = null;
+	let prevBlank = true;
+	return String(str).replace(/\r\n?/g, '\n').split('\n').map((line) => {
+		let kind = null;
+		let text = line;
+		let m = MD_BULLET.exec(line);
+		if (m && !(m[1] === '*' && P_VALUE.test(m[2]))) {
+			kind = 'ul';
+			text = m[2];
+		} else if ((m = MD_NUMBER.exec(line)) && (Number(m[1]) === 1 || prevBlank || prev === 'ol')) {
+			kind = 'ol';
+			text = m[2];
+		}
+		const blank = /^\s*$/.test(line);
+		if (!blank) prev = kind;
+		prevBlank = blank;
+		return text;
+	}).join('\n');
 }
 
 function buildDescription(rawHtmlOrText, maxLen = 155) {

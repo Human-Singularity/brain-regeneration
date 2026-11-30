@@ -240,36 +240,96 @@
 		return pick ? pick[kind] + '?category=' + encodeURIComponent(id) : null;
 	}
 
-	// Plain text with Markdown lists → safe HTML. Escapes everything first, then
-	// turns runs of "- item" / "* item" / "+ item" lines into <ul> and "1. item" /
-	// "1) item" lines into <ol>. Nothing else is touched: other lines come back
-	// escaped and otherwise unchanged (no paragraphs, emphasis or links), so text
-	// without lists renders exactly as before. Flat lists only (an indented marker
-	// joins the same list); an indented line under an item continues that item,
+	// ── Markdown lists in editorial text ─────────────────────────────────
+	//
+	// Editors write takeaways and plain-English summaries as plain text and may
+	// use Markdown lists. Only lists are supported: "- ", "* " or "+ " lines
+	// become <ul>, "1. " or "1) " lines become <ol>. Lists are flat (an indented
+	// marker joins the same list); an indented line under an item continues it,
 	// and blank lines between items of one list keep it going.
-	var MD_BULLET = /^\s*[-*+]\s+(.*)$/;
+	//
+	// Two guards against text that only looks like a list, as in CommonMark:
+	// a numbered line interrupts running text only when it is "1." (so a line
+	// that opens with a year, "1990. was…", stays text), and a star followed by
+	// a p-value ("* p<0.05 vs control") is a significance footnote, not a bullet.
+	// Keep listLines() in step with the copy in functions/_shared/meta.js.
+	var MD_BULLET = /^\s*([-*+])\s+(.*)$/;
 	var MD_NUMBER = /^\s*(\d{1,9})[.)]\s+(.*)$/;
+	var P_VALUE = /^p\s*[<>=≤≥]/i;
+
+	// One entry per line: { kind: 'ul' | 'ol' | null, start, text, line }.
+	function listLines(str) {
+		var prev = null; // kind of the previous non-blank line
+		var prevBlank = true;
+		return String(str).replace(/\r\n?/g, '\n').split('\n').map(function (line) {
+			var m = MD_BULLET.exec(line), entry = { kind: null, line: line };
+			if (m && !(m[1] === '*' && P_VALUE.test(m[2]))) {
+				entry.kind = 'ul';
+				entry.text = m[2];
+			} else if ((m = MD_NUMBER.exec(line))) {
+				var start = parseInt(m[1], 10);
+				if (start === 1 || prevBlank || prev === 'ol') {
+					entry.kind = 'ol';
+					entry.start = start;
+					entry.text = m[2];
+				}
+			}
+			var blank = /^\s*$/.test(line);
+			if (!blank) prev = entry.kind;
+			prevBlank = blank;
+			return entry;
+		});
+	}
+
+	// Escape for the Markdown path: like escHtmlAllowSafeTags (attribute-free
+	// <b>/<i>/<em>/<strong>/<sup>/<sub>/<s>/<scp> come through), but an "&" that
+	// already starts an entity ("&amp;", "&#8217;") is left alone, so the
+	// sanitiser decodes it once, as it did before this path existed.
+	// The tags are picked out of the raw text before escaping, so an escaped
+	// "&lt;b&gt;" in the source stays literal text.
+	var MD_INLINE_TAG = /(<\/?(?:b|i|em|strong|sup|sub|s|scp)>)/i;
+	function escEditorial(str) {
+		return String(str).split(MD_INLINE_TAG).map(function (part, i) {
+			if (i % 2) return part.toLowerCase();
+			return part
+				.replace(/&(?!(?:[a-z][a-z0-9]*|#\d{1,7}|#x[0-9a-f]{1,6});)/gi, '&amp;')
+				.replace(/</g, '&lt;')
+				.replace(/>/g, '&gt;')
+				.replace(/"/g, '&quot;')
+				.replace(/'/g, '&#39;');
+		}).join('');
+	}
+
+	// Does this text need the HTML path (markup beyond the inline tags above:
+	// block tags, links, attributes, comments)? Then lists are left to its HTML.
+	var ANY_TAG = /<!--|<\/?[a-z][a-z0-9]*\b[^>]*>/gi;
+	var PLAIN_INLINE_TAG = /^<\/?(?:b|i|em|strong|sup|sub|s|scp)>$/i;
+	function hasHtml(str) {
+		var m = String(str == null ? '' : str).match(ANY_TAG) || [];
+		return m.some(function (t) { return !PLAIN_INLINE_TAG.test(t); });
+	}
+
+	// Plain text with Markdown lists → HTML. Escapes first (escEditorial), then
+	// adds list markup only; lines that aren't list items come back otherwise
+	// unchanged. The result still goes through the page's sanitiser.
 	function markdownLists(str) {
 		if (str == null || str === '') return '';
-		var lines = escHtml(str).replace(/\r\n?/g, '\n').split('\n');
 		var out = [];
-		var list = null; // { tag, items: [] }
+		var list = null; // { tag, start, items: [] }
 		var pendingBlank = 0;
 		function close() {
 			if (!list) return;
-			out.push('<' + list.tag + (list.start ? ' start="' + list.start + '"' : '') + '>' +
+			out.push('<' + list.tag + (list.start != null ? ' start="' + list.start + '"' : '') + '>' +
 				list.items.map(function (t) { return '<li>' + t + '</li>'; }).join('') +
 				'</' + list.tag + '>');
 			list = null;
 		}
-		lines.forEach(function (line) {
-			var m = MD_BULLET.exec(line), tag = 'ul', text, start = 0;
-			if (m) { text = m[1]; }
-			else if ((m = MD_NUMBER.exec(line))) { tag = 'ol'; text = m[2]; start = parseInt(m[1], 10); }
-			if (m) {
-				if (list && list.tag !== tag) close();
-				if (!list) { list = { tag: tag, items: [], start: tag === 'ol' && start !== 1 ? start : 0 }; }
-				list.items.push(text.trim());
+		listLines(str).forEach(function (e) {
+			var line = escEditorial(e.line);
+			if (e.kind) {
+				if (list && list.tag !== e.kind) close();
+				if (!list) list = { tag: e.kind, start: e.kind === 'ol' && e.start !== 1 ? e.start : null, items: [] };
+				list.items.push(escEditorial(e.text).trim());
 				pendingBlank = 0;
 				return;
 			}
@@ -286,10 +346,11 @@
 		return out.join('\n');
 	}
 
-	// Drop Markdown list markers from the start of each line, for places that
-	// want the words without the list (meta descriptions).
+	// The same text with list markers dropped, for places that want the words
+	// without the list (meta descriptions). Same line rules as markdownLists.
 	function stripListMarkers(str) {
-		return String(str == null ? '' : str).replace(/^[ \t]*(?:[-*+]|\d{1,9}[.)])[ \t]+/gm, '');
+		if (str == null) return '';
+		return listLines(str).map(function (e) { return e.kind ? e.text : e.line; }).join('\n');
 	}
 
 	window.BR = Object.assign(window.BR || {}, {
@@ -310,6 +371,7 @@
 		primarySubject: primarySubject,
 		categoryUrl: categoryUrl,
 		markdownLists: markdownLists,
-		stripListMarkers: stripListMarkers
+		stripListMarkers: stripListMarkers,
+		hasHtml: hasHtml
 	});
 })(window);

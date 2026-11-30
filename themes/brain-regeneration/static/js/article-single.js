@@ -73,8 +73,14 @@
 	var escHtml              = BR.escHtml              || fallbackEscHtml;
 	var escHtmlAllowSafeTags = BR.escHtmlAllowSafeTags || fallbackEscHtmlAllowSafeTags;
 	var decodeEntities       = BR.decodeEntities       || fallbackDecodeEntities;
-	var markdownLists        = BR.markdownLists        || escHtml;
-	var stripListMarkers     = BR.stripListMarkers     || function (s) { return String(s || ''); };
+	// No fallback copies of the list helpers: with a stale cached br-utils.js
+	// the editorial text takes the pre-lists path (sanitiser only), and the meta
+	// description drops plain "- "/"1. " markers with a simpler rule.
+	var markdownLists        = BR.markdownLists;
+	var hasHtml              = BR.hasHtml;
+	var stripListMarkers     = BR.stripListMarkers     || function (s) {
+		return String(s == null ? '' : s).replace(/^[ \t]*(?:[-*+]|\d{1,9}[.)])[ \t]+/gm, '');
+	};
 
 	function safeLink(url) {
 		if (!url) return '#';
@@ -513,6 +519,8 @@
 					el.setAttribute('href', href);
 					el.setAttribute('target', '_blank');
 					el.setAttribute('rel', 'noopener noreferrer nofollow');
+				} else if (tag === 'OL') {
+					if (/^\d{1,9}$/.test(node.getAttribute('start') || '')) el.setAttribute('start', node.getAttribute('start'));
 				} else if (tag === 'TH' || tag === 'TD') {
 					['colspan', 'rowspan'].forEach(function (n) {
 						if (/^\d{1,2}$/.test(node.getAttribute(n) || '')) el.setAttribute(n, node.getAttribute(n));
@@ -532,14 +540,14 @@
 		return out.innerHTML;
 	}
 
-	// Editorial text is either HTML (kept as is, through the sanitiser) or plain
-	// text, where editors may write Markdown lists: escaped, then lists only
+	// Editorial text is either HTML (block tags, links, attributes: kept as is,
+	// through the sanitiser) or plain text, possibly with inline <i>/<sup>/…,
+	// where editors may write Markdown lists: escaped, then lists only
 	// (BR.markdownLists), then the same sanitiser.
-	var EDITORIAL_HTML = /<\/?(?:p|br|ul|ol|li|h[1-6]|strong|b|em|i|a|table|div|span|blockquote|sup|sub)\b[^>]*>/i;
-
 	function editorialHtml(value) {
 		var str = String(value);
-		return sanitizeSummaryHtml(EDITORIAL_HTML.test(str) ? str : markdownLists(str));
+		if (markdownLists && hasHtml && !hasHtml(str)) str = markdownLists(str);
+		return sanitizeSummaryHtml(str);
 	}
 
 	function renderPlainEnglish(summary, takeaways) {
