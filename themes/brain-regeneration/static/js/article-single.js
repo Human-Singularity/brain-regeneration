@@ -73,6 +73,14 @@
 	var escHtml              = BR.escHtml              || fallbackEscHtml;
 	var escHtmlAllowSafeTags = BR.escHtmlAllowSafeTags || fallbackEscHtmlAllowSafeTags;
 	var decodeEntities       = BR.decodeEntities       || fallbackDecodeEntities;
+	// No fallback copies of the list helpers: with a stale cached br-utils.js
+	// the editorial text takes the pre-lists path (sanitiser only), and the meta
+	// description drops plain "- "/"1. " markers with a simpler rule.
+	var markdownLists        = BR.markdownLists;
+	var hasHtml              = BR.hasHtml;
+	var stripListMarkers     = BR.stripListMarkers     || function (s) {
+		return String(s == null ? '' : s).replace(/^[ \t]*(?:[-*+]|\d{1,9}[.)])[ \t]+/gm, '');
+	};
 
 	function safeLink(url) {
 		if (!url) return '#';
@@ -257,9 +265,9 @@
 	// descriptionSource() in functions/articles/[id].js.
 	function articleDescriptionSource(a) {
 		var e = a.editorial && a.editorial[0];
-		var plain = leadText((e && e.summary_plain_english) || a.summary_plain_english);
+		var plain = leadText(stripListMarkers((e && e.summary_plain_english) || a.summary_plain_english));
 		if (plain) return plain;
-		var takeaways = plainText(e && e.takeaways);
+		var takeaways = plainText(stripListMarkers(e && e.takeaways));
 		if (takeaways) return takeaways;
 		return plainText(a.summary);
 	}
@@ -511,6 +519,8 @@
 					el.setAttribute('href', href);
 					el.setAttribute('target', '_blank');
 					el.setAttribute('rel', 'noopener noreferrer nofollow');
+				} else if (tag === 'OL') {
+					if (/^\d{1,9}$/.test(node.getAttribute('start') || '')) el.setAttribute('start', node.getAttribute('start'));
 				} else if (tag === 'TH' || tag === 'TD') {
 					['colspan', 'rowspan'].forEach(function (n) {
 						if (/^\d{1,2}$/.test(node.getAttribute(n) || '')) el.setAttribute(n, node.getAttribute(n));
@@ -530,6 +540,16 @@
 		return out.innerHTML;
 	}
 
+	// Editorial text is either HTML (block tags, links, attributes: kept as is,
+	// through the sanitiser) or plain text, possibly with inline <i>/<sup>/…,
+	// where editors may write Markdown lists: escaped, then lists only
+	// (BR.markdownLists), then the same sanitiser.
+	function editorialHtml(value) {
+		var str = String(value);
+		if (markdownLists && hasHtml && !hasHtml(str)) str = markdownLists(str);
+		return sanitizeSummaryHtml(str);
+	}
+
 	function renderPlainEnglish(summary, takeaways) {
 		if (!summary && !takeaways) return '';
 		return '<div class="plain-english">' +
@@ -537,11 +557,11 @@
 			(takeaways ?
 				'<div class="plain-english__takeaways">' +
 					'<h3 class="plain-english__subhead">Key takeaways</h3>' +
-					'<div class="plain-english__body">' + sanitizeSummaryHtml(String(takeaways)) + '</div>' +
+					'<div class="plain-english__body">' + editorialHtml(takeaways) + '</div>' +
 				'</div>' : '') +
 			(summary ? '<div class="plain-english__summary">' +
 				(takeaways ? '<h3 class="plain-english__subhead">Summary</h3>' : '') +
-				'<div class="plain-english__body">' + sanitizeSummaryHtml(String(summary)) + '</div>' +
+				'<div class="plain-english__body">' + editorialHtml(summary) + '</div>' +
 			'</div>' : '') +
 		'</div>';
 	}
