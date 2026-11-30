@@ -168,6 +168,18 @@
 
 	// ── URL state ──────────────────────────────────────────────────────────
 
+	// A category shows all its papers by default: most are not marked relevant,
+	// so the page's usual "Relevant papers" default would leave it nearly empty.
+	function defaultRelevant(category) { return category ? false : requireRelevant; }
+
+	// Picking or clearing a category puts "Show" back to that category's default.
+	function setCategory(category) {
+		category = category || '';
+		if (category !== state.category) state.relevant = defaultRelevant(category);
+		state.category = category;
+		if (relevantSelect && state.hasClinicalTrials === null) relevantSelect.value = String(state.relevant);
+	}
+
 	function readURL() {
 		var params = new URLSearchParams(window.location.search);
 		state.keyword            = params.get('q')             || '';
@@ -187,7 +199,7 @@
 		}
 		state.sort               = params.get('sort')          || 'date';
 		if (state.sort === 'relevance') state.sort = 'ml_score'; // canonicalize old bookmarked URLs
-		state.relevant           = params.has('relevant') ? params.get('relevant') !== 'false' : requireRelevant;
+		state.relevant           = params.has('relevant') ? params.get('relevant') !== 'false' : defaultRelevant(state.category);
 		state.hasClinicalTrials  = params.has('has_clinical_trials') ? params.get('has_clinical_trials') !== 'false' : null;
 		state.authorId           = params.get('author_id')  || '';
 		state.openAccess         = params.get('open_access') === 'true';
@@ -355,7 +367,7 @@
 		if (state.doi)        url.searchParams.set('doi',           state.doi);
 		if (state.hasClinicalTrials !== null) {
 			url.searchParams.set('has_clinical_trials', String(state.hasClinicalTrials));
-		} else if (!state.category && state.relevant) {
+		} else if (state.relevant) {
 			url.searchParams.set('relevant', 'true');
 		}
 		url.searchParams.set('ordering', sortToOrdering(state.sort));
@@ -380,7 +392,7 @@
 		if (state.doi)        url.searchParams.set('doi',                   state.doi);
 		if (state.hasClinicalTrials !== null) {
 			url.searchParams.set('has_clinical_trials', String(state.hasClinicalTrials));
-		} else if (!state.category && state.relevant) {
+		} else if (state.relevant) {
 			url.searchParams.set('relevant', 'true');
 		}
 		url.searchParams.set('ordering', sortToOrdering(state.sort));
@@ -861,8 +873,7 @@
 				search:     (state.keyword || '').trim(),
 				subject_id: ids[0] || '',
 				open_access: state.openAccess ? 'true' : '',
-				// Same rule as buildURL(): a category search ignores the relevance toggle.
-				relevant:   (!state.category && state.relevant) ? 'true' : ''
+				relevant:   state.relevant ? 'true' : ''
 			}
 		});
 	}
@@ -1269,7 +1280,7 @@
 		announceNext = true;
 		state.keyword   = searchInput    ? searchInput.value.trim()    : '';
 		BR.trackSearch('Papers: Search', state.keyword, searchContext);
-		state.category  = categorySelect ? categorySelect.value        : '';
+		setCategory(categorySelect ? categorySelect.value : '');
 		if (conditionChips || areaChips) {
 			state.conditionSubjects = collectDesktopConditions();
 			state.areaSubjects      = collectDesktopAreas();
@@ -1307,7 +1318,7 @@
 
 	if (categorySelect) {
 		categorySelect.addEventListener('change', function () {
-			state.category = this.value;
+			setCategory(this.value);
 			state.page     = 1;
 			if (state.category) {
 				renderCategoryPanel();
@@ -1402,10 +1413,10 @@
 			var val = this.value;
 			if (val === 'has_clinical_trials_true') {
 				state.hasClinicalTrials = true;
-				state.relevant         = requireRelevant;
+				state.relevant         = defaultRelevant(state.category);
 			} else if (val === 'has_clinical_trials_false') {
 				state.hasClinicalTrials = false;
-				state.relevant         = requireRelevant;
+				state.relevant         = defaultRelevant(state.category);
 			} else {
 				state.hasClinicalTrials = null;
 				state.relevant         = val !== 'false';
@@ -1580,7 +1591,7 @@
 				state.areasMode = 'all';
 				state.authorId = '';
 				state.openAccess = false;
-				state.category = '';
+				setCategory('');
 				state.dateFrom = '';
 				state.dateTo = '';
 				state.doi = '';
@@ -1634,7 +1645,7 @@
 			state.openAccess = false;
 			if (openAccessCheck) openAccessCheck.checked = false;
 		} else if (key === 'category') {
-			state.category = '';
+			setCategory('');
 			if (categorySelect) categorySelect.value = '';
 			hideCategoryPanel();
 		} else if (key === 'date') {
@@ -1647,8 +1658,8 @@
 			if (doiInput) doiInput.value = '';
 		} else if (key === 'show') {
 			state.hasClinicalTrials = null;
-			state.relevant = requireRelevant;
-			if (relevantSelect) relevantSelect.value = String(requireRelevant);
+			state.relevant = defaultRelevant(state.category);
+			if (relevantSelect) relevantSelect.value = String(state.relevant);
 		}
 		state.page = 1;
 		fetchPage(1, false);
@@ -1820,6 +1831,7 @@
 			researchAreaSubject:   activeIdsForGroup('papers-sheet-research-areas'),
 			sort:                  state.sort,
 			relevant:              state.relevant,
+			relevantTouched:       false,
 			hasClinicalTrials:     state.hasClinicalTrials,
 			authorId:              state.authorId,
 			openAccess:            state.openAccess,
@@ -1974,7 +1986,7 @@
 	var buildToken = BR.feedUI.buildToken;
 
 	function removeToken(filterKey) {
-		if (filterKey === 'category')    { state.category = ''; hideCategoryPanel(); }
+		if (filterKey === 'category')    { setCategory(''); hideCategoryPanel(); }
 		else if (filterKey === 'subjects') {
 			state.subjects = '';
 			state.conditionSubjects = '';
@@ -1998,7 +2010,7 @@
 			if (sheetDoiInput) sheetDoiInput.value  = '';
 		}
 		else if (filterKey === 'show') {
-			state.relevant = requireRelevant;
+			state.relevant = defaultRelevant(state.category);
 			state.hasClinicalTrials = null;
 		}
 		state.page = 1;
@@ -2050,8 +2062,8 @@
 			var showLabel = state.hasClinicalTrials ? 'With clinical trials' : 'Without clinical trials';
 			tokenStrip.appendChild(buildToken(showLabel, 'show'));
 			hasTokens = true;
-		} else if (state.relevant !== requireRelevant) {
-			tokenStrip.appendChild(buildToken('Full feed', 'show'));
+		} else if (state.relevant !== defaultRelevant(state.category)) {
+			tokenStrip.appendChild(buildToken(state.relevant ? 'Relevant papers' : 'Full feed', 'show'));
 			hasTokens = true;
 		}
 		if (state.dateFrom || state.dateTo) {
@@ -2079,7 +2091,7 @@
 		if (state.openAccess) count++;
 		if (state.sort && state.sort !== 'date') count++;
 		if (state.hasClinicalTrials !== null) count++;
-		else if (state.relevant !== requireRelevant) count++;
+		else if (state.relevant !== defaultRelevant(state.category)) count++;
 		if (state.dateFrom || state.dateTo) count++;
 		if (state.doi) count++;
 
@@ -2165,9 +2177,9 @@
 	wireChipGroup('papers-sheet-areas-mode',       function (val) { draft.areasMode     = val; });
 	wireChipGroup('papers-sheet-sort',       function (val) { draft.sort = val; });
 	wireChipGroup('papers-sheet-show', function (val) {
-		if (val === 'has_clinical_trials_true')       { draft.hasClinicalTrials = true;  draft.relevant = requireRelevant; }
-		else if (val === 'has_clinical_trials_false') { draft.hasClinicalTrials = false; draft.relevant = requireRelevant; }
-		else                                          { draft.hasClinicalTrials = null;  draft.relevant = val !== 'false'; }
+		if (val === 'has_clinical_trials_true')       { draft.hasClinicalTrials = true;  draft.relevant = defaultRelevant(draft.category); }
+		else if (val === 'has_clinical_trials_false') { draft.hasClinicalTrials = false; draft.relevant = defaultRelevant(draft.category); }
+		else                                          { draft.hasClinicalTrials = null;  draft.relevant = val !== 'false'; draft.relevantTouched = true; }
 	});
 	wireChipGroup('papers-sheet-open-access', function (val) { draft.openAccess = val === 'true'; });
 
@@ -2249,7 +2261,10 @@
 
 	if (sheetApply) {
 		sheetApply.addEventListener('click', function () {
-			state.category          = draft.category          !== undefined ? draft.category          : state.category;
+			// A new category resets "Show" to its default unless it was chosen in the sheet too.
+			var sheetCategory       = draft.category          !== undefined ? draft.category          : state.category;
+			var categoryChanged     = (sheetCategory || '') !== state.category;
+			state.category          = sheetCategory;
 			if (draft.conditionSubject !== undefined || draft.researchAreaSubject !== undefined) {
 				state.conditionSubjects = draft.conditionSubject  !== undefined ? draft.conditionSubject  : state.conditionSubjects;
 				state.areaSubjects      = draft.researchAreaSubject !== undefined ? draft.researchAreaSubject : state.areaSubjects;
@@ -2268,7 +2283,8 @@
 			state.sort              = draft.sort               !== undefined ? draft.sort               : state.sort;
 			state.subjectsMode      = draft.subjectsMode       !== undefined ? draft.subjectsMode       : state.subjectsMode;
 			state.areasMode         = draft.areasMode          !== undefined ? draft.areasMode          : state.areasMode;
-			state.relevant          = draft.relevant           !== undefined ? draft.relevant           : state.relevant;
+			if (categoryChanged && !draft.relevantTouched) state.relevant = defaultRelevant(state.category);
+			else state.relevant     = draft.relevant           !== undefined ? draft.relevant           : state.relevant;
 			state.hasClinicalTrials = draft.hasClinicalTrials  !== undefined ? draft.hasClinicalTrials  : state.hasClinicalTrials;
 			state.openAccess        = draft.openAccess         !== undefined ? draft.openAccess         : state.openAccess;
 			if (papersSubjectsModeEl) {
