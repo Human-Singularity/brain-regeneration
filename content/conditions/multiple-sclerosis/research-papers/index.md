@@ -138,6 +138,8 @@ category_groups:
         name: Alpha Lipoic Acid
       - id: 169
         name: Nicotinamide Riboside
+      - id: 170
+        name: Bavisant
       - id: 120
         name: Tehranolide
       - id: 121
