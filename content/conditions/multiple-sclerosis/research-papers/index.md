@@ -136,6 +136,8 @@ category_groups:
         name: N-acetylcysteine
       - id: 33
         name: Alpha Lipoic Acid
+      - id: 169
+        name: Nicotinamide Riboside
       - id: 120
         name: Tehranolide
       - id: 121
