@@ -73,6 +73,8 @@
 	var escHtml              = BR.escHtml              || fallbackEscHtml;
 	var escHtmlAllowSafeTags = BR.escHtmlAllowSafeTags || fallbackEscHtmlAllowSafeTags;
 	var decodeEntities       = BR.decodeEntities       || fallbackDecodeEntities;
+	var markdownLists        = BR.markdownLists        || escHtml;
+	var stripListMarkers     = BR.stripListMarkers     || function (s) { return String(s || ''); };
 
 	function safeLink(url) {
 		if (!url) return '#';
@@ -257,9 +259,9 @@
 	// descriptionSource() in functions/articles/[id].js.
 	function articleDescriptionSource(a) {
 		var e = a.editorial && a.editorial[0];
-		var plain = leadText((e && e.summary_plain_english) || a.summary_plain_english);
+		var plain = leadText(stripListMarkers((e && e.summary_plain_english) || a.summary_plain_english));
 		if (plain) return plain;
-		var takeaways = plainText(e && e.takeaways);
+		var takeaways = plainText(stripListMarkers(e && e.takeaways));
 		if (takeaways) return takeaways;
 		return plainText(a.summary);
 	}
@@ -530,6 +532,16 @@
 		return out.innerHTML;
 	}
 
+	// Editorial text is either HTML (kept as is, through the sanitiser) or plain
+	// text, where editors may write Markdown lists: escaped, then lists only
+	// (BR.markdownLists), then the same sanitiser.
+	var EDITORIAL_HTML = /<\/?(?:p|br|ul|ol|li|h[1-6]|strong|b|em|i|a|table|div|span|blockquote|sup|sub)\b[^>]*>/i;
+
+	function editorialHtml(value) {
+		var str = String(value);
+		return sanitizeSummaryHtml(EDITORIAL_HTML.test(str) ? str : markdownLists(str));
+	}
+
 	function renderPlainEnglish(summary, takeaways) {
 		if (!summary && !takeaways) return '';
 		return '<div class="plain-english">' +
@@ -537,11 +549,11 @@
 			(takeaways ?
 				'<div class="plain-english__takeaways">' +
 					'<h3 class="plain-english__subhead">Key takeaways</h3>' +
-					'<div class="plain-english__body">' + sanitizeSummaryHtml(String(takeaways)) + '</div>' +
+					'<div class="plain-english__body">' + editorialHtml(takeaways) + '</div>' +
 				'</div>' : '') +
 			(summary ? '<div class="plain-english__summary">' +
 				(takeaways ? '<h3 class="plain-english__subhead">Summary</h3>' : '') +
-				'<div class="plain-english__body">' + sanitizeSummaryHtml(String(summary)) + '</div>' +
+				'<div class="plain-english__body">' + editorialHtml(summary) + '</div>' +
 			'</div>' : '') +
 		'</div>';
 	}

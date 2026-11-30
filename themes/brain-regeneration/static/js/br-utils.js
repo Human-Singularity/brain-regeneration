@@ -240,6 +240,58 @@
 		return pick ? pick[kind] + '?category=' + encodeURIComponent(id) : null;
 	}
 
+	// Plain text with Markdown lists → safe HTML. Escapes everything first, then
+	// turns runs of "- item" / "* item" / "+ item" lines into <ul> and "1. item" /
+	// "1) item" lines into <ol>. Nothing else is touched: other lines come back
+	// escaped and otherwise unchanged (no paragraphs, emphasis or links), so text
+	// without lists renders exactly as before. Flat lists only (an indented marker
+	// joins the same list); an indented line under an item continues that item,
+	// and blank lines between items of one list keep it going.
+	var MD_BULLET = /^\s*[-*+]\s+(.*)$/;
+	var MD_NUMBER = /^\s*(\d{1,9})[.)]\s+(.*)$/;
+	function markdownLists(str) {
+		if (str == null || str === '') return '';
+		var lines = escHtml(str).replace(/\r\n?/g, '\n').split('\n');
+		var out = [];
+		var list = null; // { tag, items: [] }
+		var pendingBlank = 0;
+		function close() {
+			if (!list) return;
+			out.push('<' + list.tag + (list.start ? ' start="' + list.start + '"' : '') + '>' +
+				list.items.map(function (t) { return '<li>' + t + '</li>'; }).join('') +
+				'</' + list.tag + '>');
+			list = null;
+		}
+		lines.forEach(function (line) {
+			var m = MD_BULLET.exec(line), tag = 'ul', text, start = 0;
+			if (m) { text = m[1]; }
+			else if ((m = MD_NUMBER.exec(line))) { tag = 'ol'; text = m[2]; start = parseInt(m[1], 10); }
+			if (m) {
+				if (list && list.tag !== tag) close();
+				if (!list) { list = { tag: tag, items: [], start: tag === 'ol' && start !== 1 ? start : 0 }; }
+				list.items.push(text.trim());
+				pendingBlank = 0;
+				return;
+			}
+			if (list && /^\s*$/.test(line)) { pendingBlank++; return; }
+			if (list && !pendingBlank && /^\s+\S/.test(line)) {
+				list.items[list.items.length - 1] += ' ' + line.trim();
+				return;
+			}
+			close();
+			for (; pendingBlank > 0; pendingBlank--) out.push('');
+			out.push(line);
+		});
+		close();
+		return out.join('\n');
+	}
+
+	// Drop Markdown list markers from the start of each line, for places that
+	// want the words without the list (meta descriptions).
+	function stripListMarkers(str) {
+		return String(str == null ? '' : str).replace(/^[ \t]*(?:[-*+]|\d{1,9}[.)])[ \t]+/gm, '');
+	}
+
 	window.BR = Object.assign(window.BR || {}, {
 		escHtml: escHtml,
 		escHtmlAllowSafeTags: escHtmlAllowSafeTags,
@@ -256,6 +308,8 @@
 		trackSearch: trackSearch,
 		subjectUrl: subjectUrl,
 		primarySubject: primarySubject,
-		categoryUrl: categoryUrl
+		categoryUrl: categoryUrl,
+		markdownLists: markdownLists,
+		stripListMarkers: stripListMarkers
 	});
 })(window);

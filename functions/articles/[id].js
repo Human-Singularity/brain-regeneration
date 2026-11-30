@@ -7,6 +7,7 @@ import {
 	truncate,
 	decodeEntities,
 	leadText,
+	stripListMarkers,
 	ownEditorial,
 	normalizeOrcid,
 	primarySubjectLink,
@@ -32,9 +33,9 @@ const MAX_KEYWORDS = 25;
 // abstract. Keep in step with articleDescriptionSource() in article-single.js.
 function descriptionSource(data, editorial) {
 	if (editorial) {
-		const plain = leadText(editorial.summary_plain_english);
+		const plain = leadText(stripListMarkers(editorial.summary_plain_english));
 		if (plain) return plain;
-		const takeaways = cleanText(editorial.takeaways);
+		const takeaways = cleanText(stripListMarkers(editorial.takeaways));
 		if (takeaways) return takeaways;
 	}
 	return cleanText(data.summary);

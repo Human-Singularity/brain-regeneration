@@ -67,6 +67,13 @@ function toPlainText(str) {
 	return stripHtml(decodeEntities(stripHtml(str || '')));
 }
 
+// Drop Markdown list markers ("- ", "* ", "1. ") from the start of each line, so
+// an editor's list reads as words in a meta description. Same as
+// BR.stripListMarkers in br-utils.js.
+function stripListMarkers(str) {
+	return String(str == null ? '' : str).replace(/^[ \t]*(?:[-*+]|\d{1,9}[.)])[ \t]+/gm, '');
+}
+
 function buildDescription(rawHtmlOrText, maxLen = 155) {
 	return truncate(toPlainText(rawHtmlOrText), maxLen);
 }
@@ -225,6 +232,7 @@ export {
 	SITE_ID,
 	ORCID_RE,
 	leadText,
+	stripListMarkers,
 	ownEditorial,
 	normalizeOrcid,
 	primarySubjectLink,
