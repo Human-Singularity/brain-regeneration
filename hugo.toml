@@ -11,6 +11,10 @@ summaryLength = 10
 defaultContentLanguage = 'en'
 timeZone = "Europe/Lisbon"
 
+# An older Hugo prints a "not compatible" warning (it does not stop the build). Keep in step with HUGO_VERSION on Cloudflare Pages.
+[module.hugoVersion]
+  min = "0.170.1"
+
 [markup]
   defaultMarkdownHandler = "goldmark"
   [markup.goldmark]

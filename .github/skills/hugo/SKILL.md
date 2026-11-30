@@ -283,7 +283,7 @@ bunx wrangler deploy
 ## Dependencies
 
 **Required**:
-- Hugo v0.155.0+ (Extended edition) - Static site generator
+- Hugo v0.170.1+ (`+withdeploy` edition; declared in `hugo.toml`) - Static site generator
 
 **Optional** (for deployment):
 - wrangler v4.0.0+ - Cloudflare Workers deployment
