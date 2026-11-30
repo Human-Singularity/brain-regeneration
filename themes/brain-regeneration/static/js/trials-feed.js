@@ -92,6 +92,9 @@
 	// be authored as human-readable labels ("Recruiting", "Phase 2/3") or
 	// already-normalized codes — into that vocab.
 	var rawDefaultStatus = listEl.dataset.defaultStatus || '';
+	// With a category chosen (?category=33) the default is every status, not the
+	// page's default (e.g. "Recruiting"), which would hide most of its trials.
+	function defaultStatusFor(categoryId) { return categoryId ? '' : rawDefaultStatus; }
 	var rawDefaultPhase  = listEl.dataset.defaultPhase  || '';
 	var normaliseValue   = function (s) { return s ? s.toLowerCase().trim().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '') : ''; };
 	// Same for a comma-separated list ("Recruiting, Not yet recruiting"), deduplicated.
@@ -120,7 +123,7 @@
 		identifiers:  '',
 		acronym:      '',
 		phase:        normaliseList(rawDefaultPhase),
-		status:       normaliseList(rawDefaultStatus),
+		status:       normaliseList(defaultStatusFor(new URLSearchParams(window.location.search).get('category'))),
 		age:          '',
 		country:      '',
 		sort:         '-discovery_date',
@@ -146,7 +149,7 @@
 		state.categoryId   = params.get('category')        || '';
 		// Use params.has() so an explicit empty param (user cleared a default) beats the data-attribute default.
 		state.phase        = normaliseList(params.has('phase')  ? params.get('phase')  : rawDefaultPhase);
-		state.status       = normaliseList(params.has('status') ? params.get('status') : rawDefaultStatus);
+		state.status       = normaliseList(params.has('status') ? params.get('status') : defaultStatusFor(state.categoryId));
 		state.age          = cleanAge(params.get('age'));
 		state.studyType    = params.get('study_type')      || '';
 		state.country      = params.get('country')         || '';
@@ -163,7 +166,7 @@
 	function writeURL(push) {
 		var params = new URLSearchParams();
 		var defaultPhase  = normaliseList(rawDefaultPhase);
-		var defaultStatus = normaliseList(rawDefaultStatus);
+		var defaultStatus = normaliseList(defaultStatusFor(state.categoryId));
 		if (state.keyword)                params.set('q',               state.keyword);
 		if (state.subjects)               params.set('conditions',      state.subjects);
 		if (state.subjectsMode !== 'all') params.set('conditions_mode', state.subjectsMode);
