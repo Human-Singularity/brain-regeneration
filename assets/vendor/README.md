@@ -66,7 +66,7 @@ through, which is why the browser check below isn't optional.
 ## Prerequisites
 
 - `node` + `npx` (any reasonably recent Node — this was built with Node 22+)
-- `hugo` (matching the pinned version in `CLAUDE.md`, currently `0.164.0`)
+- `hugo` (matching the pinned version in `CLAUDE.md`, currently `0.170.1`)
 - A full production build of the site, so the purge step scans real output:
 
   ```bash

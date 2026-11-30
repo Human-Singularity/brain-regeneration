@@ -3,7 +3,7 @@ license = "MIT"
 licenselink = "https://github.com/Human-Singularity/brain-regeneration/blob/main/LICENSE"
 description = "Custom theme for the Brain Regeneration Observatory"
 homepage = "https://brain-regeneration.com"
-min_version = "0.120.0"
+min_version = "0.170.1"
 
 [author]
   name = "Bruno Amaral"
