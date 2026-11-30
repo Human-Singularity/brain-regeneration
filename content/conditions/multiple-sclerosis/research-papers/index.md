@@ -134,6 +134,8 @@ category_groups:
         name: MYRF (myelin regulatory factor)
       - id: 118
         name: N-acetylcysteine
+      - id: 33
+        name: Alpha Lipoic Acid
       - id: 120
         name: Tehranolide
       - id: 121
