@@ -1,7 +1,7 @@
 ---
 title: Finding needles in the haystack with the help of NovaSBE
-date: 2026-10-30T10:00:00
-draft: true
+date: 2026-12-01T10:00:00
+draft: false
 description: "NovaSBE Business Analytics students are helping us map how molecules, genes and diseases connect across the research we track, to find leads worth testing."
 author: "Bruno Amaral"
 kicker: Summary
@@ -31,6 +31,6 @@ This information lets us build new tools for researchers, clinicians and patient
 * Spot findings across different research labs. If one study shows that a molecule blocks a gene, and another links that same gene to myelin repair, we can put the two side by side as a hypothesis worth testing.  
 * See which drugs and molecules keep showing up as helpful against a disease.  
 * Follow how the evidence for a link changes over time. For example, how many studies connect metformin to myelin repair through the years.  
-* Ask an AI assistant connected to \[our MCP server\](/news/gregoryai-now-lets-you-connect-any-ai-assistant-to-our-website/) questions such as "which molecules are linked to myelin repair in human studies?"
+* Ask an AI assistant connected to [our MCP server](/news/gregoryai-now-lets-you-connect-any-ai-assistant-to-our-website/) questions such as "which molecules are linked to myelin repair in human studies?"
 
 We couldn't be more thankful to [Leid Zejnilovic](https://www.linkedin.com/in/leid-zejnilovic-78a0a15/), [Bruna Riboldi](https://www.linkedin.com/in/bruna-riboldi-47934656/), [Susana Lavado](https://www.linkedin.com/in/slavado/) and the whole team from the Data, Operations & Technology Knowledge Center. With their help, we are doing a little bit more to speed up research into brain regeneration.
