@@ -64,7 +64,7 @@ The connection comes with four prompts, and in Claude they appear in the menu ne
 - **It isn't medical advice.** Check a trial on its official registry page, and talk to your medical team before you decide anything.
 - **It can only read.** Your assistant can't change anything in our database, and we don't ask who you are.
 - **It covers what this site covers.** If a paper is missing, it may be outside our scope rather than not existant.
-- **We learn from searches.** Your assistant can send a short description of what it's looking for, such as "recent remyelination trials". We use this information to understand what you need from us. We ask assistants to leave out personal details, and we store the descriptions separately from connection logs. We keep them for 30 days. See our [privacy policy](/privacy-policy/).
+- **We learn from searches.** Your assistant can send a short description of what it's looking for, such as "recent remyelination trials". We use this information to understand what you need from us. We ask assistants to leave out personal details, and we store the descriptions separately from connection logs. We keep them for 90 days. See our [privacy policy](/privacy-policy/).
 - **There's a rate limit,** please use the CSV export on our [search page](/search/) whenever you need to download a large number of results.
 
 ## What is MCP?

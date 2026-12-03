@@ -16,7 +16,7 @@ If you subscribe to the email digests, we only save your name, email, and stakeh
 
 The website will also use the browser's local storage to cache the pages with science papers or clinical trials
 
-If you [connect an AI assistant](/connect/) to our database, it can send us a short description of what it's looking for, such as "recent remyelination trials". We save these descriptions to understand what people need from us. We ask assistants to leave out personal details, and we don't save your name, email or IP address with the descriptions. We keep them for 30 days.
+If you [connect an AI assistant](/connect/) to our database, it can send us a short description of what it's looking for, such as "recent remyelination trials". We save these descriptions to understand what people need from us. We ask assistants to leave out personal details, and we don't save your name, email or IP address with the descriptions. We keep them for 90 days.
 
 If you have any questions or would like us to delete all your information from our database, please email <team@brain-regeneration.com>.
 
