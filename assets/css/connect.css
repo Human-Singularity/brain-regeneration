@@ -1,0 +1,164 @@
+/* /connect/ — add the MCP server to an AI assistant (layouts/_default/connect.html) */
+
+.cn-lead { font-size: 1.25rem; line-height: 1.5; margin: 12px 0 0; }
+.cn-start { padding-bottom: 72px; }
+
+/* ── Steps ── */
+.cn-steps { list-style: none; padding: 0; counter-reset: cn-step; }
+.cn-step { counter-increment: cn-step; position: relative; padding: 0 0 48px 60px; }
+.cn-step:last-child { padding-bottom: 0; }
+.cn-step::before {
+	content: counter(cn-step);
+	position: absolute;
+	left: 0;
+	top: 0;
+	width: 36px;
+	height: 36px;
+	border-radius: 50%;
+	background: var(--color-primary);
+	color: var(--color-text-light);
+	font: 700 16px/36px var(--font-heading);
+	text-align: center;
+}
+.cn-step:not(:last-child)::after {
+	content: "";
+	position: absolute;
+	left: 17px;
+	top: 44px;
+	bottom: 8px;
+	width: 2px;
+	background: var(--color-border);
+}
+.cn-step > h2 { font-size: 1.4rem; line-height: 36px; margin-bottom: 14px; }
+
+/* ── Copy boxes ── */
+.cn-copy {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	padding: 10px 10px 10px 16px;
+	background: #fff;
+	border: 1px solid var(--color-border);
+	border-radius: var(--radius);
+}
+.cn-copy--address { border: 2px solid var(--color-primary); }
+.cn-copy__text {
+	flex: 1;
+	min-width: 0;
+	font-family: var(--font-mono);
+	font-size: 15px;
+	color: var(--color-text);
+	overflow-wrap: anywhere;
+}
+.cn-copy__btn { flex: none; min-width: 96px; text-align: center; }
+.cn-copy__btn[hidden] { display: none; }
+.cn-copy__btn--small {
+	min-width: 76px;
+	min-height: 40px;
+	padding: 6px 14px;
+	font: 600 14px/1.4 var(--font-heading);
+	color: var(--color-primary);
+	background: #fff;
+	border: 1px solid var(--color-primary);
+	border-radius: var(--radius);
+	cursor: pointer;
+	transition: color var(--dur-fast) var(--ease), background var(--dur-fast) var(--ease);
+}
+.cn-copy__btn--small:hover,
+.cn-copy__btn.is-copied,
+.cn-copy__btn.is-copied:hover { color: var(--color-text-light); background: var(--color-primary); }
+.cn-copy__btn:focus-visible,
+.cn-tab:focus-visible,
+.cn-help summary:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+
+/* ── Assistant tabs ── */
+.cn-tabs { display: flex; gap: 4px; }
+.cn-tab {
+	padding: 12px 22px;
+	font: 600 15px/1.4 var(--font-heading);
+	color: var(--color-muted);
+	background: transparent;
+	border: 1px solid transparent;
+	border-bottom: 0;
+	border-radius: var(--radius) var(--radius) 0 0;
+	cursor: pointer;
+}
+.cn-tab:hover { color: var(--color-primary); }
+.cn-tab.active {
+	position: relative;
+	margin-bottom: -1px;
+	color: var(--color-primary);
+	background: #fff;
+	border-color: var(--color-border);
+}
+.cn-panes {
+	padding: 24px;
+	background: #fff;
+	border: 1px solid var(--color-border);
+	border-radius: 0 var(--radius) var(--radius) var(--radius);
+}
+.cn-list { margin: 0; padding-left: 1.4em; }
+.cn-list > li { margin-bottom: 10px; padding-left: 4px; }
+.cn-list > li::marker { font-family: var(--font-heading); font-weight: 600; color: var(--color-primary); }
+.cn-shot {
+	display: block;
+	max-width: 100%;
+	height: auto;
+	margin: 16px 0;
+	border: 1px solid var(--color-border);
+	border-radius: var(--radius);
+}
+#cn-claude .cn-shot { width: 460px; }
+.cn-shot--menu { width: 300px; }
+.cn-steps a:not([class]) { text-decoration: underline; text-underline-offset: 3px; }
+.cn-note { margin: 16px 0 0; font-size: 15px; color: var(--color-muted); }
+
+/* ── Starter questions ── */
+.cn-questions { list-style: none; margin: 0; padding: 0; }
+.cn-question {
+	display: flex;
+	align-items: center;
+	gap: 16px;
+	margin-bottom: 12px;
+	padding: 16px;
+	background: #fff;
+	border: 1px solid var(--color-border);
+	border-radius: var(--radius);
+}
+.cn-question > div { flex: 1; min-width: 0; }
+.cn-question h3 { font-size: 14px; margin-bottom: 4px; }
+.cn-question p { margin: 0; font-size: 16px; line-height: 1.5; }
+
+.cn-help { margin-top: 20px; }
+.cn-help summary { font: 600 15px/1.4 var(--font-heading); color: var(--color-primary); cursor: pointer; padding: 6px 0; }
+.cn-help ul { margin: 8px 0 0; padding-left: 1.3em; font-size: 16px; }
+.cn-help li { margin-bottom: 6px; }
+
+/* ── Read on ── */
+.cn-more { padding: 64px 0 80px; background: #fff; }
+.cn-more h2 { font-size: 1.5rem; margin: 48px 0 14px; }
+.cn-more h2:first-child { margin-top: 0; }
+.cn-more li { margin-bottom: 8px; }
+.cn-more table { width: 100%; margin: 0 0 1.5em; border-collapse: collapse; font-size: 16px; line-height: 1.5; }
+.cn-more th { font: 600 14px/1.4 var(--font-heading); color: var(--color-primary); }
+.cn-more th,
+.cn-more td { padding: 12px 16px 12px 0; text-align: left; vertical-align: top; border-bottom: 1px solid var(--color-border); }
+.cn-more td:first-child { width: 30%; }
+.cn-more blockquote { margin: 0 0 1.5em; padding: 16px 20px; background: var(--color-tint); border-radius: var(--radius); }
+.cn-more blockquote p { margin: 0; }
+
+@media (max-width: 575.98px) {
+	.cn-step { padding-left: 0; padding-bottom: 40px; }
+	.cn-step::after { content: none !important; }
+	.cn-step > h2 { padding-left: 48px; }
+	.cn-copy--address { flex-direction: column; align-items: stretch; padding: 14px; }
+	.cn-panes { padding: 20px 16px; }
+	.cn-tab { flex: 1; padding: 12px 8px; }
+	.cn-panes { border-radius: 0 0 var(--radius) var(--radius); }
+	.cn-question { flex-direction: column; align-items: stretch; gap: 12px; }
+	/* Stack the table: the row label sits above its text */
+	.cn-more thead { display: none; }
+	.cn-more tr, .cn-more td { display: block; }
+	.cn-more tr { padding: 12px 0; border-bottom: 1px solid var(--color-border); }
+	.cn-more td, .cn-more td:first-child { width: auto; padding: 0; border: 0; }
+}
