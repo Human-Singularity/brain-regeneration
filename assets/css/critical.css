@@ -242,6 +242,9 @@ a:hover {
 	transform: translateY(-1px);
 }
 
+/* Icon before a button label */
+.btn-icon { margin-right: 8px; vertical-align: -3px; }
+
 /* ── Section Spacing ── */
 .section { padding: 80px 0; }
 

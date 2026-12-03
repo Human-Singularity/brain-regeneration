@@ -288,6 +288,9 @@ a:hover {
 	transform: translateY(-1px);
 }
 
+/* Icon before a button label */
+.btn-icon { margin-right: 8px; vertical-align: -3px; }
+
 .btn-outline-teal {
 	background-color: transparent;
 	color: var(--color-primary);

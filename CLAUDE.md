@@ -68,6 +68,8 @@ content/              Page content by section:
   supporters/   curators/        articles/
   + standalone pages (about.html, donate.html, contact.html, subscribe.md,
     transparency.html, privacy-policy.md, relevancy-scores.md, thank-you.md, …)
+  connect/  ("Connect your AI assistant": install tutorial for the public MCP server; the quick start is
+    layouts/_default/connect.html, the address and starter questions are front matter, the rest is Markdown)
 archetypes/           New-content templates per section
 data/                 social.json
 static/               Verbatim assets, incl. _redirects (Cloudflare Pages rules)
