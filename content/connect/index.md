@@ -46,7 +46,7 @@ We cover multiple sclerosis, Alzheimer's disease, Parkinson's disease, myelin re
 
 Some assistants can run scheduled tasks. Set one up with a question like this, and you'll hear about new trials automatically:
 
-> Every Monday, use Brain Regeneration to find multiple sclerosis trials registered in the last 7 days. List the ones that are recruiting or about to start.
+> Every Monday, use Brain Regeneration to find multiple sclerosis trials registered in the last 30 days. List the ones that are recruiting or about to start, and point out any you haven't shown me before.
 
 If you'd rather get an email, [subscribe to our digests](/subscribe/).
 
@@ -64,7 +64,7 @@ The connection comes with four prompts, and in Claude they appear in the menu ne
 - **It isn't medical advice.** Check a trial on its official registry page, and talk to your medical team before you decide anything.
 - **It can only read.** Your assistant can't change anything in our database, and we don't ask who you are.
 - **It covers what this site covers.** If a paper is missing, it may be outside our scope rather than not existant.
-- **We learn from searches.** Your assistant can send a short description of what it's looking for, such as "recent remyelination trials". We use this information to understand what you need from us. We ask assistants to leave out personal details, and we store the descriptions separately from connection logs.
+- **We learn from searches.** Your assistant can send a short description of what it's looking for, such as "recent remyelination trials". We use this information to understand what you need from us. We ask assistants to leave out personal details, and we store the descriptions separately from connection logs. We keep them for 30 days. See our [privacy policy](/privacy-policy/).
 - **There's a rate limit,** please use the CSV export on our [search page](/search/) whenever you need to download a large number of results.
 
 ## What is MCP?

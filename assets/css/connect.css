@@ -133,6 +133,7 @@
 .cn-help summary { font: 600 15px/1.4 var(--font-heading); color: var(--color-primary); cursor: pointer; padding: 6px 0; }
 .cn-help ul { margin: 8px 0 0; padding-left: 1.3em; font-size: 16px; }
 .cn-help li { margin-bottom: 6px; }
+.cn-help code { color: var(--color-text); }
 
 /* ── Read on ── */
 .cn-more { padding: 64px 0 80px; background: #fff; }

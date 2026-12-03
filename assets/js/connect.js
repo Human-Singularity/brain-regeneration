@@ -10,6 +10,14 @@
 	status.setAttribute('role', 'status');
 	document.body.appendChild(status);
 
+	// One message at a time: a new one replaces the last and restarts its timer.
+	var statusTimer;
+	function announce(message) {
+		status.textContent = message;
+		clearTimeout(statusTimer);
+		statusTimer = setTimeout(function () { status.textContent = ''; }, 2000);
+	}
+
 	function copyBySelection(text) {
 		var ta = document.createElement('textarea');
 		ta.value = text;
@@ -17,10 +25,12 @@
 		ta.style.position = 'fixed';
 		ta.style.opacity = '0';
 		document.body.appendChild(ta);
+		var focused = document.activeElement;
 		ta.select();
 		var ok = false;
 		try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
 		document.body.removeChild(ta);
+		if (focused && focused.focus) focused.focus({ preventScroll: true });
 		return ok ? Promise.resolve() : Promise.reject(new Error('copy failed'));
 	}
 
@@ -36,12 +46,11 @@
 		function show(label, message, copied) {
 			btn.textContent = label;
 			btn.classList.toggle('is-copied', copied);
-			status.textContent = message;
+			announce(message);
 			clearTimeout(timer);
 			timer = setTimeout(function () {
 				btn.textContent = 'Copy';
 				btn.classList.remove('is-copied');
-				status.textContent = '';
 			}, 2000);
 		}
 		btn.hidden = false;
