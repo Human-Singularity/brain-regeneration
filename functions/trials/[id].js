@@ -9,6 +9,26 @@ import {
 	AppendJsonLd,
 } from '../_shared/meta.js';
 
+// Same rule as primaryLink() in trial-single.js: the API's `link` can point at
+// a different registry than `source_register` (EU CTIS trials linking to the
+// legacy EudraCT register), so prefer the matching `links` entry.
+const SOURCE_REGISTER_LINK_KEYS = {
+	'eu ctis': ['ctis', 'euct', 'euclinicaltrials.eu'],
+	'clinical trials information system': ['ctis', 'euct', 'euclinicaltrials.eu'],
+	'clinicaltrials.gov': ['ctgov', 'nct', 'clinicaltrials.gov'],
+	'chictr': ['chictr.org.cn', 'chictr'],
+	'jprn': ['jrct.mhlw.go.jp', 'center6.umin.ac.jp', 'jprn', 'jrct', 'umin'],
+};
+
+function primaryLink(data) {
+	const keys = SOURCE_REGISTER_LINK_KEYS[String(data.source_register || '').trim().toLowerCase()];
+	const links = data.links || {};
+	if (keys) {
+		for (const k of keys) if (links[k]) return links[k];
+	}
+	return data.link || '';
+}
+
 function buildJsonLd(data, id, title) {
 	const url = `${SITE_ORIGIN}/trials/${id}/`;
 	const jsonLd = {
@@ -37,8 +57,9 @@ function buildJsonLd(data, id, title) {
 		jsonLd.identifier = data.identifiers.nct;
 	}
 
-	if (data.link) {
-		jsonLd.sameAs = data.link;
+	const sameAs = primaryLink(data);
+	if (sameAs) {
+		jsonLd.sameAs = sameAs;
 	}
 
 	return jsonLd;

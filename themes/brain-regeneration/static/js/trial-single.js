@@ -190,6 +190,29 @@
 		return data.source_register || registryLabelForUrl(data.link) || 'the registry';
 	}
 
+	// The API's `link` is not always the record of the trial's own registry:
+	// trial 521 is sourced from EU CTIS but `link` still points at the legacy
+	// EudraCT register (clinicaltrialsregister.eu), while `links.ctis` holds the
+	// right euclinicaltrials.eu URL. Prefer the `links` entry that matches
+	// `source_register`, falling back to `link`.
+	var SOURCE_REGISTER_LINK_KEYS = {
+		'eu ctis': ['ctis', 'euct', 'euclinicaltrials.eu'],
+		'clinical trials information system': ['ctis', 'euct', 'euclinicaltrials.eu'],
+		'clinicaltrials.gov': ['ctgov', 'nct', 'clinicaltrials.gov'],
+		'chictr': ['chictr.org.cn', 'chictr'],
+		'jprn': ['jrct.mhlw.go.jp', 'center6.umin.ac.jp', 'jprn', 'jrct', 'umin'],
+	};
+	function primaryLink(data) {
+		var keys = SOURCE_REGISTER_LINK_KEYS[String(data.source_register || '').trim().toLowerCase()];
+		var links = data.links || {};
+		if (keys) {
+			for (var i = 0; i < keys.length; i++) {
+				if (links[keys[i]]) return links[keys[i]];
+			}
+		}
+		return data.link || '';
+	}
+
 	// ── Text parsing helpers for registry free-text fields ──────────────────
 
 	function parseBullets(text) {
@@ -335,7 +358,7 @@
 		if (t.identifiers && t.identifiers.nct) data.identifier = t.identifiers.nct;
 		var registeredIso = toISOStringSafe(t.date_registration);
 		if (registeredIso) data.datePosted = registeredIso;
-		var sourceLink = safeLink(t.link);
+		var sourceLink = safeLink(primaryLink(t));
 		if (sourceLink && sourceLink !== '#') data.sameAs = sourceLink;
 		Object.keys(data).forEach(function (k) { if (data[k] === undefined) delete data[k]; });
 		el.textContent = JSON.stringify(data);
@@ -377,7 +400,7 @@
 		var registry = registryName(t);
 		return '<div class="trial-sync-bar">' +
 			'<span class="trial-sync-bar__text">Synced with ' + escHtml(registry) + ' on ' + escHtml(formatDate(t.last_refreshed_on)) + '</span>' +
-			(t.link ? '<a class="trial-sync-bar__link" href="' + escHtml(safeLink(t.link)) + '" target="_blank" rel="noopener noreferrer">View the original record &rarr;</a>' : '') +
+			(primaryLink(t) ? '<a class="trial-sync-bar__link" href="' + escHtml(safeLink(primaryLink(t))) + '" target="_blank" rel="noopener noreferrer">View the original record &rarr;</a>' : '') +
 		'</div>';
 	}
 
@@ -776,8 +799,8 @@
 			entries.push(entry);
 		});
 
-		if (!entries.length && t.link) {
-			entries.push({ registry: registryName(t), value: registryName(t), href: t.link });
+		if (!entries.length && primaryLink(t)) {
+			entries.push({ registry: registryName(t), value: registryName(t), href: primaryLink(t) });
 		}
 		return entries;
 	}
