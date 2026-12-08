@@ -1,0 +1,140 @@
+{{- /*
+  /connect/ — add the MCP server to an AI assistant.
+  The quick start (copy address → add it → ask) is here; what to read afterwards
+  is the Markdown body of content/connect/index.md. The address, connector name
+  and starter questions come from that page's front matter.
+*/ -}}
+{{ define "extra-head" }}
+{{- $css := resources.Get "css/connect.css" | minify | fingerprint }}
+<link rel="stylesheet" href="{{ $css.RelPermalink }}" integrity="{{ $css.Data.Integrity }}">
+<noscript><style>.cn-tabs { display: none; } .cn-panes > .cn-pane.tab-pane { display: block; } .cn-pane + .cn-pane { margin-top: 32px; }</style></noscript>
+{{ end }}
+
+{{ define "connect-shot" }}
+{{- with .page.Resources.GetMatch .src }}
+{{- $img := .Process "webp" }}
+{{- if gt .Width 1300 }}{{ $img = .Resize "1300x webp" }}{{ end }}
+<img class="cn-shot{{ with $.class }} {{ . }}{{ end }}" src="{{ $img.RelPermalink }}" alt="{{ $.alt }}" width="{{ $img.Width }}" height="{{ $img.Height }}" loading="lazy" decoding="async">
+{{- end }}
+{{ end }}
+
+{{ define "main" }}
+{{- $url := .Params.mcp_url }}
+{{- $name := .Params.connector_name }}
+
+<section class="page-header bg-sand">
+	<div class="container">
+		<div class="narrow-col">
+			<h1>{{ .Title }}</h1>
+			<p class="cn-lead">{{ .Description }}</p>
+		</div>
+	</div>
+</section>
+
+<section class="bg-sand cn-start" aria-label="Quick start">
+	<div class="container">
+		<ol class="narrow-col cn-steps">
+
+			<li class="cn-step">
+				<h2 id="copy-address">Copy this address</h2>
+				<div class="cn-copy cn-copy--address">
+					<code class="cn-copy__text">{{ $url }}</code>
+					<button type="button" class="btn-amber cn-copy__btn" data-copy="{{ $url }}" data-copied="Address copied" data-umami-event="Connect: Copy address" hidden>Copy</button>
+				</div>
+			</li>
+
+			<li class="cn-step">
+				<h2 id="add-to-assistant">Add it to your assistant</h2>
+
+				<div class="cn-tabs" role="tablist" aria-label="Choose your assistant">
+					<button type="button" class="cn-tab active" id="cn-tab-claude" role="tab" data-bs-toggle="tab" data-bs-target="#cn-claude" aria-controls="cn-claude" aria-selected="true" data-umami-event="Connect: Claude tab">Claude</button>
+					<button type="button" class="cn-tab" id="cn-tab-chatgpt" role="tab" data-bs-toggle="tab" data-bs-target="#cn-chatgpt" aria-controls="cn-chatgpt" aria-selected="false" tabindex="-1" data-umami-event="Connect: ChatGPT tab">ChatGPT</button>
+					<button type="button" class="cn-tab" id="cn-tab-other" role="tab" data-bs-toggle="tab" data-bs-target="#cn-other" aria-controls="cn-other" aria-selected="false" tabindex="-1" data-umami-event="Connect: Other tab">Other</button>
+				</div>
+
+				<div class="cn-panes tab-content">
+					<div class="cn-pane tab-pane active" id="cn-claude" role="tabpanel" aria-labelledby="cn-tab-claude">
+						<noscript><h3>Claude</h3></noscript>
+						<ol class="cn-list">
+							<li>Open <a href="https://claude.ai/customize/connectors" target="_blank" rel="noopener" data-umami-event="Connect: Open Claude connectors">Claude's Connectors page</a>. In the app, it's under <strong>Settings</strong>.</li>
+							<li>Choose <strong>Add</strong>, then <strong>Add custom connector</strong>.</li>
+							<li>Name it <strong>{{ $name }}</strong>, paste the address and choose <strong>Continue</strong>.</li>
+							<li>If Claude asks about signing in, choose <strong>No sign in</strong>, then <strong>Add</strong>.</li>
+						</ol>
+						{{ template "connect-shot" (dict "page" . "src" "claude-add-connector.png" "alt" "Claude's Add custom connector window, with a name in the first field and the address pasted into the second") }}
+						<p class="cn-note">This works on Claude's free plan, which allows one custom connector. On a Team or Enterprise plan, an owner has to add it first.</p>
+					</div>
+
+					<div class="cn-pane tab-pane" id="cn-chatgpt" role="tabpanel" aria-labelledby="cn-tab-chatgpt">
+						<noscript><h3>ChatGPT</h3></noscript>
+						<ol class="cn-list">
+							<li>In the ChatGPT desktop app, open <strong>Settings</strong>, then <strong>Plugins</strong>.</li>
+							<li>Choose <strong>Add</strong>, then <strong>Add MCP server</strong>.
+								{{ template "connect-shot" (dict "page" . "class" "cn-shot--menu" "src" "chatgpt-add-mcp-server.png" "alt" "ChatGPT's Plugins page with the Add menu open and Add MCP server highlighted") }}</li>
+							<li>Name it <strong>{{ $name }}</strong>, set the type to <strong>Streamable HTTP</strong> and paste the address into <strong>URL</strong>.
+								{{ template "connect-shot" (dict "page" . "src" "chatgpt-mcp-form.png" "alt" "ChatGPT's custom MCP form, with the name filled in, Streamable HTTP selected and the address in the URL field") }}</li>
+							<li>Leave everything else empty and choose <strong>Save</strong>.</li>
+						</ol>
+						<p class="cn-note">In a browser, open <a href="https://chatgpt.com/plugins" target="_blank" rel="noopener" data-umami-event="Connect: Open ChatGPT plugins">ChatGPT's Plugins page</a>, choose the plus button, then <strong>Add custom MCP server</strong>. Not every ChatGPT plan allows this.</p>
+					</div>
+
+					<div class="cn-pane tab-pane" id="cn-other" role="tabpanel" aria-labelledby="cn-tab-other">
+						<noscript><h3>Other assistants</h3></noscript>
+						<p>Any assistant that supports remote MCP servers can connect.</p>
+						<ol class="cn-list">
+							<li>In its settings, look for <strong>MCP servers</strong> or <strong>custom connectors</strong>.</li>
+							<li>Add a new one and paste the address.</li>
+							<li>If it asks for a type, choose <strong>HTTP</strong> or <strong>Streamable HTTP</strong>. It doesn't need a key or a sign-in.</li>
+						</ol>
+						{{- $cmd := printf "claude mcp add --transport http %s %s" (urlize $name) $url }}
+						<p>For Claude Code, run this in a terminal:</p>
+						<div class="cn-copy">
+							<code class="cn-copy__text">{{ $cmd }}</code>
+							<button type="button" class="cn-copy__btn cn-copy__btn--small" data-copy="{{ $cmd }}" data-copied="Command copied" aria-label="Copy the Claude Code command" data-umami-event="Connect: Copy Claude Code command" hidden>Copy</button>
+						</div>
+					</div>
+				</div>
+				<p class="cn-note">Any name works, including the longer one in our screenshots. Just use the same name in your questions.</p>
+			</li>
+
+			<li class="cn-step">
+				<h2 id="ask">Ask your first question</h2>
+				<p>Start a new chat and paste one of these. If your assistant asks for permission to use {{ $name }}, allow it.</p>
+				<ul class="cn-questions">
+					{{- range .Params.starter_questions }}
+					<li class="cn-question">
+						<div>
+							<h3>{{ .label }}</h3>
+							<p>{{ .text }}</p>
+						</div>
+						<button type="button" class="cn-copy__btn cn-copy__btn--small" data-copy="{{ .text }}" data-copied="Question copied" aria-label="Copy the question about {{ lower .label }}" data-umami-event="Connect: Copy question" data-umami-event-question="{{ .label }}" hidden>Copy</button>
+					</li>
+					{{- end }}
+				</ul>
+				<details class="cn-help">
+					<summary>Not working?</summary>
+					<ul>
+						<li>Check that the address ends in <code>/mcp</code>, with no slash after it.</li>
+						<li>Make sure {{ $name }} is switched on in the chat. In Claude, choose the plus button, then <strong>Connectors</strong>.</li>
+						<li>Keep "Using {{ $name }}" in your question, so the assistant knows where to look.</li>
+						<li>Still stuck? <a href="{{ "/contact/" | relURL }}">Tell us what happened</a> and we'll help.</li>
+					</ul>
+				</details>
+			</li>
+		</ol>
+	</div>
+</section>
+
+<section class="cn-more">
+	<div class="container">
+		<div class="narrow-col body-text">
+			{{ .Content }}
+		</div>
+	</div>
+</section>
+{{ end }}
+
+{{ define "page-scripts" }}
+{{- $js := resources.Get "js/connect.js" | minify | fingerprint }}
+<script src="{{ $js.RelPermalink }}" integrity="{{ $js.Data.Integrity }}" defer></script>
+{{ end }}
