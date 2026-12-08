@@ -1,6 +1,6 @@
 ---
 title: Finding needles in the haystack with the help of NovaSBE
-date: 2026-12-01T10:00:00
+date: 2026-12-08T10:00:00
 draft: false
 description: "NovaSBE Business Analytics students are helping us map how molecules, genes and diseases connect across the research we track, to find leads worth testing."
 author: "Bruno Amaral"
