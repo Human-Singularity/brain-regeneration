@@ -82,6 +82,12 @@ functions/            Cloudflare Pages Functions — server-side head injection 
 .github/workflows/nightly-rebuild.yml   Daily cron (03:00 UTC) that POSTs to a Cloudflare
                       Pages deploy hook (secret: CF_PAGES_DEPLOY_HOOK) to refresh build-time
                       data (e.g. homepage hero stats) even without a code push
+.github/workflows/purge-cache.yml   After each production deploy (push to main or the
+                      nightly rebuild), waits for the Pages build to go live, then purges the
+                      Cloudflare cache for the site's hostname. Needed because a zone Cache Rule
+                      keeps some HTML (e.g. /authors/*) at the edge for a day and a deploy
+                      doesn't clear it. Secret: CLOUDFLARE_CACHE_PURGE_TOKEN (Pages Read,
+                      Zone Read, Cache Purge). Run it by hand to purge without a deploy.
 ```
 
 ### Inside the theme (`themes/brain-regeneration/`)

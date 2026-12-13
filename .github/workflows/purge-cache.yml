@@ -1,0 +1,99 @@
+name: Purge Cloudflare cache after deploy
+
+# A zone Cache Rule keeps some HTML (e.g. /authors/*) at the edge for up to a
+# day, and a Pages deploy doesn't clear it, so a new build can stay invisible
+# until the cached copy expires. This waits for the production build to go live,
+# then purges the site's hostname.
+#
+#   push to main    → waits for the Pages build of that commit
+#   Nightly rebuild → waits for the deploy-hook build it started
+#   manual run      → purges straight away
+#
+# Needs the CLOUDFLARE_CACHE_PURGE_TOKEN secret: an API token with
+#   Account › Cloudflare Pages › Read   (to see when the build is live)
+#   Zone › Zone › Read                  (to look up the zone id)
+#   Zone › Cache Purge › Purge
+# scoped to the Human Singularity account and the brain-regeneration.com zone.
+on:
+  push:
+    branches: [main]
+  workflow_run:
+    workflows: ['Nightly rebuild']
+    types: [completed]
+  workflow_dispatch: {}
+
+concurrency:
+  group: purge-cache
+  cancel-in-progress: false
+
+env:
+  CF_ACCOUNT_ID: daf9a20fa8c4f4a43ae277f707271a27 # Human Singularity
+  CF_PAGES_PROJECT: brain-regeneration
+  CF_ZONE_NAME: brain-regeneration.com
+  PURGE_HOSTS: '["brain-regeneration.com","www.brain-regeneration.com"]'
+
+jobs:
+  purge:
+    # A failed nightly hook call started no build, so there is nothing to wait for.
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Wait for the production build to go live
+        if: github.event_name != 'workflow_dispatch'
+        env:
+          CF_TOKEN: ${{ secrets.CLOUDFLARE_CACHE_PURGE_TOKEN }}
+          EVENT: ${{ github.event_name }}
+          NIGHTLY_STARTED: ${{ github.event.workflow_run.run_started_at }}
+        run: |
+          set -euo pipefail
+          api="https://api.cloudflare.com/client/v4/accounts/$CF_ACCOUNT_ID/pages/projects/$CF_PAGES_PROJECT/deployments?env=production&per_page=10"
+
+          # Which deployment are we waiting for?
+          if [ "$EVENT" = push ]; then
+            match_sha="$GITHUB_SHA"
+            start=$(( $(date +%s) - 600 ))   # skip older builds of the same commit
+          else
+            match_sha=''
+            start=$(( $(date -d "$NIGHTLY_STARTED" +%s) - 120 ))
+          fi
+          since=$(date -u -d "@$start" +%FT%TZ)
+          echo "Waiting for a production deployment created after $since ${match_sha:+for $match_sha}"
+
+          for i in $(seq 1 90); do   # 90 × 20 s = 30 min
+            dep=$(curl -fsS -H "Authorization: Bearer $CF_TOKEN" "$api" | jq -c \
+              --arg sha "$match_sha" --arg since "$since" '
+                [.result[]
+                 | select(.created_on >= $since)
+                 | select($sha == "" or .deployment_trigger.metadata.commit_hash == $sha)]
+                | sort_by(.created_on) | last // empty')
+            if [ -n "$dep" ]; then
+              stage=$(jq -r '.latest_stage.name' <<<"$dep")
+              status=$(jq -r '.latest_stage.status' <<<"$dep")
+              echo "$(jq -r '.id' <<<"$dep"): $stage $status"
+              case "$status" in
+                success) [ "$stage" = deploy ] && exit 0 ;;
+                failure|canceled) echo "::error::The Pages build did not deploy, so there is nothing new to purge for."; exit 1 ;;
+                skipped) echo "Build skipped; nothing to purge."; echo "SKIP_PURGE=1" >>"$GITHUB_ENV"; exit 0 ;;
+              esac
+            else
+              echo "No matching deployment yet"
+            fi
+            sleep 20
+          done
+          echo "::error::Timed out waiting for the Pages build."
+          exit 1
+
+      - name: Purge the site's cache
+        if: env.SKIP_PURGE != '1'
+        env:
+          CF_TOKEN: ${{ secrets.CLOUDFLARE_CACHE_PURGE_TOKEN }}
+        run: |
+          set -euo pipefail
+          auth="Authorization: Bearer $CF_TOKEN"
+          zone=$(curl -fsS -H "$auth" "https://api.cloudflare.com/client/v4/zones?name=$CF_ZONE_NAME" | jq -r '.result[0].id // empty')
+          [ -n "$zone" ] || { echo "::error::Zone $CF_ZONE_NAME not found with this token."; exit 1; }
+          curl -fsS -X POST -H "$auth" -H 'Content-Type: application/json' \
+            --data "{\"hosts\":$PURGE_HOSTS}" \
+            "https://api.cloudflare.com/client/v4/zones/$zone/purge_cache" | jq -e '.success' >/dev/null
+          echo "Purged $PURGE_HOSTS"
