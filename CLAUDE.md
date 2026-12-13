@@ -86,8 +86,9 @@ functions/            Cloudflare Pages Functions — server-side head injection 
                       nightly rebuild), waits for the Pages build to go live, then purges the
                       Cloudflare cache for the site's hostname. Needed because a zone Cache Rule
                       keeps some HTML (e.g. /authors/*) at the edge for a day and a deploy
-                      doesn't clear it. Secret: CLOUDFLARE_CACHE_PURGE_TOKEN (Pages Read,
-                      Zone Read, Cache Purge). Run it by hand to purge without a deploy.
+                      doesn't clear it. Secrets: CLOUDFLARE_CACHE_PURGE_TOKEN (Zone Read +
+                      Cache Purge) and CLOUDFLARE_PAGES_TOKEN (Pages Read; optional if the
+                      purge token has it). Run it by hand to purge without a deploy.
 ```
 
 ### Inside the theme (`themes/brain-regeneration/`)
