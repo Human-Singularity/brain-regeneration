@@ -162,6 +162,8 @@ category_groups:
         name: CNM-Au8
       - id: 135
         name: GLP-1 Receptor Agonists
+      - id: 174
+        name: DPP-4 inhibitors
       - id: 92
         name: Hydroxychloroquine
       - id: 155
