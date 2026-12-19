@@ -168,6 +168,8 @@ category_groups:
         name: Hydroxychloroquine
       - id: 155
         name: Furapyrrodole
+      - id: 175
+        name: ACI-19764
 ---
 
 Over 40,000 research papers on Multiple Sclerosis are tracked here, newest first. Use the filters to narrow by category or search for specific topics, treatments, or authors.
