@@ -20,7 +20,7 @@
 			<div><h2>How curation works</h2></div>
 		</div>
 		<ol class="cu-steps">
-			<li class="cu-step"><span class="cu-step__num">1</span><h3>Find</h3><p>Each lab writes the PubMed queries to find new papers in their research area. Optionally, curators can select relevant papers manually so that we can train AI models that score their relevance.</p></li>
+			<li class="cu-step"><span class="cu-step__num">1</span><h3>Find</h3><p>Each curator writes the PubMed queries to find new papers in their research area. Optionally, curators can select relevant papers manually so that we can train AI models that score their relevance.</p></li>
 			<li class="cu-step"><span class="cu-step__num">2</span><h3>Organise</h3><p>Curators can define the categories papers are sorted into. These can be mechanisms, candidate therapies, or other topics.</p></li>
 			<li class="cu-step"><span class="cu-step__num">3</span><h3>Disseminate</h3><p>For each area there is a free weekly digest to keep researchers and patients informed.</p></li>
 		</ol>
@@ -68,14 +68,25 @@
 		<div class="cu-join cu-network">
 			<div>
 				<h2>Join as a curator</h2>
-				<p>If your research group works on brain regeneration, repair, or neuroprotection, we’d like to hear from you.</p>
+				<p>If your patient organisation, research group or own work is about brain regeneration, repair, or neuroprotection, we’d like to hear from you.</p>
+				{{- with partial "curators/open-conditions.html" . }}
+				<div class="cu-open" id="open-places">
+					<h3 class="cu-open__title">Open now</h3>
+					<p class="cu-open__note">These conditions have no curator yet. Patient organisations are especially welcome, as are research labs and individual researchers.</p>
+					<ul class="cu-open__list">
+						{{- range . }}
+						<li><a class="cu-open__item" href="{{ partial "curators/apply-mailto.html" . }}" data-umami-event="Curators: Apply to Curate" data-umami-event-condition="{{ .Title }}"><span>{{ .Title }}</span><span class="cu-open__cta">Apply {{ partial "curators/icon.html" "arrow" }}</span></a></li>
+						{{- end }}
+					</ul>
+				</div>
+				{{- end }}
 				<div class="cu-actions">
 					<a class="cu-btn cu-btn--accent" href="{{ "/contact/" | relURL }}" data-umami-event="Curators: Become a Curator CTA">Get in touch {{ partial "curators/icon.html" "arrow" }}</a>
 				</div>
 			</div>
 			<ul class="cu-join__list">
-				<li>{{ partial "curators/icon.html" "check" }}A research area of your own, with a public page and weekly digest</li>
-				<li>{{ partial "curators/icon.html" "check" }}Your lab’s papers and team featured on your curator page</li>
+				<li>{{ partial "curators/icon.html" "check" }}A research area or condition of your own, with a public page and weekly digest</li>
+				<li>{{ partial "curators/icon.html" "check" }}Your organisation or lab and its work featured on your curator page</li>
 				<li>{{ partial "curators/icon.html" "check" }}You set the relevance criteria to find the best papers</li>
 			</ul>
 		</div>

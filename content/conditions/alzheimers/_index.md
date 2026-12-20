@@ -13,6 +13,9 @@ description: "Alzheimer's Disease is the most common cause of dementia, graduall
 patient_note: ""
 
 curator: ""
+# Shows a "Curator wanted" call on this condition's pages, the /conditions/ card and /curators/
+# until `curator` is set to a /curators/ slug.
+curator_wanted: true
 
 condition_type: "Neurodegenerative"
 hero_description: "The most common cause of dementia, caused by progressive accumulation of amyloid plaques and tau tangles. Trials cover clearance therapies, tau-targeting agents, and neuroprotective strategies."

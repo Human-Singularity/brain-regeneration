@@ -52,6 +52,7 @@
 	<div class="container">
 		<h1>{{ .Title }} — Patents</h1>
 		<p>{{ .Params.hero_description | default .Description }}</p>
+		{{ partial "curators/condition-hero.html" $conditionPage }}
 	</div>
 </section>
 

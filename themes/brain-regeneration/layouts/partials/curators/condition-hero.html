@@ -1,0 +1,18 @@
+{{- /*
+  condition-hero.html — the curator line in a condition's hero, on every tab.
+  Context: the condition section page.
+  - `curator` set (a /curators/ slug): "Curated by …", as on research-area pages.
+  - else `curator_wanted: true`: a call for curators with a ready-made application email.
+*/ -}}
+{{- $c := . -}}
+{{- with and $c.Params.curator (site.GetPage (printf "/curators/%s" $c.Params.curator)) }}
+<p class="hero-curator">Curated by <a href="{{ .RelPermalink }}">{{ .Title }}{{ with .Params.institution }}, {{ . }}{{ end }} &rarr;</a></p>
+{{- else }}
+{{- if and $c.Params.curator_wanted (not $c.Params.curator) }}
+<div class="hero-curator-call">
+	<span class="hero-curator-call__badge">Curator wanted</span>
+	<p>{{ $c.Title }} has no scientific curator yet. Patient organisations, research labs and researchers can apply to shape what we track here.</p>
+	<a href="{{ partial "curators/apply-mailto.html" $c }}" data-umami-event="Condition: Apply to Curate" data-umami-event-condition="{{ $c.Title }}">Apply to curate {{ $c.Title }} &rarr;</a>
+</div>
+{{- end }}
+{{- end }}

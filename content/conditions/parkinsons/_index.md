@@ -13,6 +13,9 @@ description: "Track recruiting clinical trials and the latest research on Parkin
 patient_note: ""
 
 curator: ""
+# Shows a "Curator wanted" call on this condition's pages, the /conditions/ card and /curators/
+# until `curator` is set to a /curators/ slug.
+curator_wanted: true
 
 condition_type: "Neurodegenerative"
 hero_description: "Parkinson's disease is the second most common neurodegenerative disorder, driven by the progressive loss of dopamine-producing neurons in the substantia nigra. We track the research and clinical trials working to slow, halt, or reverse that loss."

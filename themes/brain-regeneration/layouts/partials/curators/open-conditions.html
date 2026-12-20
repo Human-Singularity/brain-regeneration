@@ -1,0 +1,12 @@
+{{- /*
+  open-conditions.html — returns the condition section pages looking for a curator:
+  front matter `curator_wanted: true` and no `curator` set yet. Filling in `curator`
+  (a /curators/ slug) takes a condition off every call at once.
+*/ -}}
+{{- $open := slice -}}
+{{- with site.GetPage "/conditions" -}}
+{{- range .Sections -}}
+{{- if and .Params.curator_wanted (not .Params.curator) -}}{{- $open = $open | append . -}}{{- end -}}
+{{- end -}}
+{{- end -}}
+{{- return $open -}}
