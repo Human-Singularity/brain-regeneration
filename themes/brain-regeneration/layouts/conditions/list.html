@@ -29,7 +29,10 @@
 				data-team-id="{{ with .Params.api }}{{ .team_id }}{{ end }}"
 				data-subject-id="{{ with .Params.api }}{{ .subject_id }}{{ end }}">
 				<div class="card-trial d-flex flex-column" style="height: 100%;">
-					{{ with .Params.condition_type }}<span class="condition-tag-ct mb-3">{{ . }}</span>{{ end }}
+					<div class="d-flex flex-wrap gap-2 mb-3">
+						{{ with .Params.condition_type }}<span class="condition-tag-ct">{{ . }}</span>{{ end }}
+						{{ if and .Params.curator_wanted (not .Params.curator) }}<a href="{{ "/curators/#open-places" | relURL }}" class="condition-curator-badge" data-umami-event="Conditions List: Curator Wanted" data-umami-event-condition="{{ .Title }}">Curator wanted</a>{{ end }}
+					</div>
 					<h3 style="font-size: 22px; margin-bottom: 12px;">{{ .Title }}</h3>
 					<p style="flex: 1; font-size: 16px;">{{ .Description }}</p>
 					<div class="trial-stat-block d-flex gap-5">

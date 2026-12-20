@@ -20,6 +20,7 @@
 	<div class="container">
 		<h1>{{ .Title }}</h1>
 		<p>{{ .Params.hero_description | default .Description }}</p>
+		{{ partial "curators/condition-hero.html" . }}
 		{{ if and .Params.subscribe .Params.list_id }}
 		<a href="#ct-alerts" class="btn-amber" style="display: inline-block; margin-top: 16px;" data-umami-event="Condition: Get Trial Alerts" data-umami-event-condition="{{ .Title }}">Get trial alerts</a>
 		{{ end }}
