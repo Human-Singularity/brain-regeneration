@@ -1,0 +1,69 @@
+{{ define "extra-head" }}
+<link rel="stylesheet" href="{{ "css/annual-reports.css" | relURL }}">
+{{ end }}
+
+{{ define "main" }}
+<section class="page-header bg-sand">
+	<div class="container">
+		<div class="narrow-col">
+			<h1>{{ .Title }}</h1>
+			{{ with .Description }}<p class="lead ar-lede">{{ . }}</p>{{ end }}
+		</div>
+	</div>
+</section>
+
+<section class="section bg-sand ar-page">
+	<div class="container">
+		<div class="ar-col">
+			{{ .Content }}
+			<ul class="ar-editions">
+			{{- range .Pages.ByParam "year" | collections.Reverse }}
+				{{- $l := partial "accounts/ledger.html" . -}}
+				<li class="ar-edition">
+					<a class="ar-edition-link" href="{{ .RelPermalink }}">
+						<span class="ar-edition-year">{{ .Params.year }}</span>
+						<span class="ar-edition-title">{{ .Title }}</span>
+					</a>
+					{{- with $l }}
+					<dl class="ar-edition-figures">
+						<div><dt>Donations</dt><dd>{{ partial "accounts/money.html" (dict "n" .summary.donations_total) }}</dd></div>
+						<div><dt>Expenses</dt><dd>{{ partial "accounts/money.html" (dict "n" .summary.expenses_total) }}</dd></div>
+						<div><dt>{{ if .summary.covered }}Surplus{{ else }}Shortfall{{ end }}</dt><dd>{{ partial "accounts/money.html" (dict "n" .summary.balance) }}</dd></div>
+					</dl>
+					{{- if not .complete }}<p class="ar-asof">Figures to {{ (time.AsTime .data_through) | time.Format "2 January 2006" }}.</p>{{ end }}
+					{{- end }}
+					{{- with partial "accounts/pdf.html" . }}<a class="ar-edition-pdf" href="{{ . }}" download>PDF</a>{{ end }}
+				</li>
+			{{- end }}
+			</ul>
+			{{- with hugo.Data.annual_reports_earlier }}
+			<section class="ar-earlier" aria-labelledby="earlier-editions">
+				<h2 id="earlier-editions">Earlier editions, as Gregory MS</h2>
+				<p>The observatory began in 2021 as Gregory MS, dedicated to multiple sclerosis research. These are the annual reports from that first period.</p>
+				<ul class="ar-editions">
+				{{- range . }}
+					<li class="ar-edition ar-edition--earlier">
+						{{- with resources.Get .cover }}
+						{{- $s := .Resize "120x webp q82" }}{{ $l := .Resize "240x webp q82" }}
+						<img class="ar-edition-cover" src="{{ $s.RelPermalink }}" srcset="{{ $s.RelPermalink }} 1x, {{ $l.RelPermalink }} 2x" width="{{ $s.Width }}" height="{{ $s.Height }}" alt="" loading="lazy" decoding="async">
+						{{- end }}
+						<div class="ar-edition-body">
+							<h3><a href="{{ .pdf | relURL }}">{{ .title }}</a></h3>
+							<p>{{ .summary }}</p>
+							<dl class="ar-edition-figures">
+								<div><dt>Donations</dt><dd>{{ with .donations }}{{ partial "accounts/money.html" (dict "n" .) }}{{ else }}None listed{{ end }}</dd></div>
+								<div><dt>Expenses</dt><dd>{{ partial "accounts/money.html" (dict "n" .expenses) }}</dd></div>
+							</dl>
+							{{- with .note }}<p class="ar-asof">{{ . }}</p>{{ end }}
+							{{- $size := div (os.Stat (printf "static%s" .pdf)).Size 1000000.0 }}
+							<p class="ar-asof">PDF, {{ .pages }} pages, {{ lang.FormatNumberCustom 1 $size "- , ." }} MB</p>
+						</div>
+					</li>
+				{{- end }}
+				</ul>
+			</section>
+			{{- end }}
+		</div>
+	</div>
+</section>
+{{ end }}

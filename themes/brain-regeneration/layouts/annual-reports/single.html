@@ -1,0 +1,32 @@
+{{ define "extra-head" }}
+<link rel="stylesheet" href="{{ "css/annual-reports.css" | relURL }}">
+{{ end }}
+
+{{ define "main" }}
+{{- $l := partial "accounts/ledger.html" . -}}
+
+<section class="page-header bg-sand">
+	<div class="container">
+		<div class="narrow-col">
+			<nav class="ar-crumbs" aria-label="Breadcrumb"><a href="{{ "/annual-reports/" | relURL }}">Annual reports</a> <span aria-hidden="true">/</span> <span aria-current="page">{{ .Params.year }}</span></nav>
+			<h1>{{ .Title }}</h1>
+			{{ with .Description }}<p class="lead ar-lede">{{ . }}</p>{{ end }}
+			<div class="ar-actions">
+				{{- with partial "accounts/pdf.html" . }}<a class="btn-amber" href="{{ . }}" download>Download the PDF</a>{{ end }}
+			</div>
+		</div>
+	</div>
+</section>
+
+<section class="section bg-sand ar-page">
+	<div class="container">
+		<div class="ar-col">
+			{{- if $l }}
+			{{ partial "accounts/report-body.html" (dict "page" . "ledger" $l "print" false) }}
+			{{- else }}
+			<p>The accounts for {{ .Params.year }} are not ready yet.</p>
+			{{- end }}
+		</div>
+	</div>
+</section>
+{{ end }}

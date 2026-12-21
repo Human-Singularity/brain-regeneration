@@ -1,0 +1,7 @@
+{{- /* URL of a report page's PDF, worked out from its year; "" until `make annual-report-pdf` has made the file. */ -}}
+{{- $url := "" -}}
+{{- with .Params.year -}}
+{{- $path := printf "/reports/brain-regeneration-annual-review-%v.pdf" . -}}
+{{- if fileExists (printf "static%s" $path) }}{{ $url = $path | relURL }}{{ end -}}
+{{- end -}}
+{{- return $url -}}

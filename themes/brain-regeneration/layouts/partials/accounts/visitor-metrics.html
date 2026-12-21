@@ -1,0 +1,22 @@
+{{- /* The five website figures of a year against the year before, ready to print, from
+     data/visitors/YYYY.yaml (built by scripts/analytics/fetch_visitors.py). Shared by the
+     key figures and the visitors section. Context: the report page.
+     Returns false without that file, else a dict: data (the file) and rows, each with
+     key, label, now, was, change. */ -}}
+{{- $out := false -}}
+{{- with hugo.Data.visitors }}{{ with index . (string $.Params.year) }}
+{{- $now := .totals -}}{{- $was := .previous -}}
+{{- $rows := slice -}}
+{{- range slice (slice "views" "Views") (slice "visits" "Visits") (slice "visitors" "Visitors") -}}
+{{- $a := index $now (index . 0) -}}{{- $b := index $was (index . 0) -}}
+{{- $rows = $rows | append (dict "key" (index . 0) "label" (index . 1) "now" (partial "accounts/number.html" (dict "n" $a)) "was" (partial "accounts/number.html" (dict "n" $b)) "diff" (mul (sub (div (float $a) $b) 1) 100) "unit" "%") -}}
+{{- end -}}
+{{- $a := math.Round (mul (div (float $now.bounces) $now.visits) 100) -}}{{- $b := math.Round (mul (div (float $was.bounces) $was.visits) 100) -}}
+{{- $rows = $rows | append (dict "key" "bounce" "label" "Bounce rate" "now" (printf "%.0f%%" $a) "was" (printf "%.0f%%" $b) "diff" (sub $a $b) "unit" " points") -}}
+{{- $a = div (float $now.seconds) $now.visits -}}{{- $b = div (float $was.seconds) $was.visits -}}
+{{- $rows = $rows | append (dict "key" "duration" "label" "Visit duration" "now" (printf "%.0f s" $a) "was" (printf "%.0f s" $b) "diff" (mul (sub (div $a $b) 1) 100) "unit" "%") -}}
+{{- $done := slice -}}
+{{- range $rows }}{{ $done = $done | append (merge . (dict "change" (printf "%s%.0f%s" (cond (gt .diff 0) "+" (cond (lt .diff 0) "−" "")) (math.Abs .diff) .unit))) }}{{ end -}}
+{{- $out = dict "data" . "rows" $done -}}
+{{- end }}{{ end -}}
+{{- return $out -}}

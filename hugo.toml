@@ -92,6 +92,15 @@ mediaType = "application/json"
 isPlainText = true
 notAlternative = true
 
+# /annual-reports/YYYY/print.html: the A4 edition of an annual report, printed to PDF
+# by `make annual-report-pdf YEAR=YYYY` (layouts/annual-reports/single.print.html).
+[outputFormats.Print]
+baseName = "print"
+mediaType = "text/html"
+isHTML = true
+notAlternative = true
+permalinkable = false
+
 [outputFormats.Search]
 baseName = "index"
 mediaType = "application/json"

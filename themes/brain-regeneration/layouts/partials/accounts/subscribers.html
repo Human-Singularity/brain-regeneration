@@ -1,0 +1,40 @@
+{{- /* Newsletter subscribers. Context: the report page. Renders nothing for a year without data/subscribers/YYYY.yaml (scripts/subscribers/build_subscribers.py). */ -}}
+{{- with hugo.Data.subscribers }}{{ with index . (string $.Params.year) }}
+{{- /* Role colours are the validated ones of categories.html; grey is for no answer */ -}}
+{{- $roles := dict
+	"patient" (dict "label" "Patients" "color" "#00908B")
+	"researcher" (dict "label" "Researchers" "color" "#C9731C")
+	"doctor" (dict "label" "Doctors" "color" "#5574C2")
+	"other" (dict "label" "Other" "color" "#A8467A") -}}
+{{- $parts := slice -}}
+{{- range .roles }}
+{{- $parts = $parts | append (merge (dict "label" (title .role) "color" "#5C7F98") (index $roles .role | default dict) (dict "n" .subscribers "text" (partial "accounts/number.html" (dict "n" .subscribers)))) -}}
+{{- end -}}
+{{- $parts = $parts | append (dict "label" "Not given, or withheld for privacy" "color" "#B3ADA2" "n" .no_role "text" (partial "accounts/number.html" (dict "n" .no_role))) -}}
+<section class="ar-section" id="subscribers">
+	<h2>Subscribers</h2>
+	<p>People who receive at least one of our newsletters or alerts, on {{ (time.AsTime .as_of) | time.Format "2 January 2006" }}.</p>
+	<div class="ar-figures ar-figures--three">
+		<div class="ar-figure">
+			<span class="ar-figure-value">{{ partial "accounts/number.html" (dict "n" .active) }}</span>
+			<span class="ar-figure-label">Active subscribers</span>
+			<span class="ar-figure-note">On one or more lists</span>
+		</div>
+		<div class="ar-figure">
+			<span class="ar-figure-value">{{ partial "accounts/number.html" (dict "n" .opened) }}</span>
+			<span class="ar-figure-label">Opened an email</span>
+			<span class="ar-figure-note">{{ math.Round (mul (div (float .opened) .active) 100) }}% of subscribers</span>
+		</div>
+		<div class="ar-figure">
+			<span class="ar-figure-value">{{ .open_rate }}%</span>
+			<span class="ar-figure-label">Average open rate</span>
+			<span class="ar-figure-note">Among {{ .open_rate_people }} people sent five or more emails</span>
+		</div>
+	</div>
+	<figure class="ar-pies ar-pies--one">
+		{{- partial "accounts/pie.html" (dict "title" "Active subscribers" "note" "by role" "year" .year "total" .active "total_text" (partial "accounts/number.html" (dict "n" .active)) "parts" $parts) }}
+		<figcaption>Active subscribers by role, on {{ (time.AsTime .as_of) | time.Format "2 January 2006" }}. Source: anonymised export from GregoryAi.</figcaption>
+	</figure>
+	<p class="ar-visitors-note">The export has no names or email addresses. Giving a role is optional, so the real number in each is probably higher; some early sign-ups without one were recorded as patients.{{ with .opens_since }} We have recorded opens only since {{ . }}.{{ end }} Opens are estimates: some email apps open messages automatically, and others block the count.</p>
+</section>
+{{- end }}{{ end }}

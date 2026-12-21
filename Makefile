@@ -26,7 +26,7 @@ DUMP_FILE        := $(BACKUP_DIR)/db_pull_$(shell date +%Y%m%d_%H%M%S).sql
 # Bootstrap version vendored in assets/vendor/ — see assets/vendor/README.md
 BS_VERSION       ?= 5.3.3
 
-.PHONY: press-kit help h hugo-dev hugo-dev-local hugo-build dev setup status \
+.PHONY: press-kit annual-report-fetch annual-report-ledger annual-report-invoices annual-report-subscribers annual-report-visitors annual-report-pdf help h hugo-dev hugo-dev-local hugo-build dev setup status \
 	dev-proxy pages-dev \
 	check-bootstrap vendor-bootstrap \
 	start-gregory stop-gregory logs-gregory status-gregory restart-gregory clean-gregory \
@@ -343,3 +343,41 @@ press-kit: ## Zip ./press-kit and upload it to R2
 	@ls -lh press-kit.zip | awk '{print "Uploaded " $$5}'
 	@rm -f press-kit.zip
 	@echo "Update press_kit.size/updated in content/press/_index.md."
+
+# ──────────────────────────────────────────────────────────────────────────────
+# Annual reports — accounts from Paperless + Stripe, PDF from the print edition
+# Inputs live in reports/inputs/ (git-ignored): stripe-payments.csv (Stripe > Payments >
+# Export) and paperless-nonprofit.json (make annual-report-fetch, with PAPERLESS_URL and
+# PAPERLESS_TOKEN set). See docs/annual-reports-accounts-plan.md.
+# ──────────────────────────────────────────────────────────────────────────────
+
+YEAR ?= $(shell date +%Y)
+CHROME ?= /Applications/Google Chrome.app/Contents/MacOS/Google Chrome
+REPORT_PORT ?= 8137
+REPORT_TMP := $(shell mktemp -d -u /tmp/br-annual-report-XXXXXX)
+
+annual-report-fetch: ## Snapshot the non-profit's Paperless documents (needs PAPERLESS_URL, PAPERLESS_TOKEN)
+	python3 scripts/accounts/fetch_paperless.py --since 2025-01-01
+
+annual-report-ledger: ## Rebuild data/accounts/YEAR.yaml from the inputs (make annual-report-ledger YEAR=2025)
+	python3 scripts/accounts/build_ledger.py $(YEAR)
+
+annual-report-invoices: ## Save the cleaned invoice copies the report offers (needs uv, PAPERLESS_URL, PAPERLESS_TOKEN; YEAR=2025)
+	uv run scripts/accounts/fetch_invoices.py $(YEAR)
+
+annual-report-visitors: ## Rebuild data/visitors/YEAR.yaml from Umami (needs UMAMI_URL, UMAMI_API_TOKEN; YEAR=2025)
+	python3 scripts/analytics/fetch_visitors.py $(YEAR)
+
+annual-report-subscribers: ## Rebuild data/subscribers/YEAR.yaml from GregoryAi's export in reports/inputs/ (YEAR=2026)
+	python3 scripts/subscribers/build_subscribers.py $(YEAR)
+
+annual-report-pdf: ## Print /annual-reports/YEAR/print.html to static/reports/ (make annual-report-pdf YEAR=2025)
+	hugo --quiet --config hugo.toml,scripts/accounts/print.toml -d $(REPORT_TMP)
+	@test -f $(REPORT_TMP)/annual-reports/$(YEAR)/print.html || { echo "No annual report page for $(YEAR)"; rm -rf $(REPORT_TMP); exit 1; }
+	@mkdir -p static/reports
+	@python3 -m http.server $(REPORT_PORT) --bind 127.0.0.1 -d $(REPORT_TMP) >/dev/null 2>&1 & echo $$! > $(REPORT_TMP).pid; sleep 1
+	"$(CHROME)" --headless=new --disable-gpu --no-pdf-header-footer --run-all-compositor-stages-before-draw \
+		--virtual-time-budget=10000 --print-to-pdf=static/reports/brain-regeneration-annual-review-$(YEAR).pdf \
+		http://127.0.0.1:$(REPORT_PORT)/annual-reports/$(YEAR)/print.html 2>/dev/null; \
+		status=$$?; kill `cat $(REPORT_TMP).pid`; rm -rf $(REPORT_TMP) $(REPORT_TMP).pid; exit $$status
+	@ls -lh static/reports/brain-regeneration-annual-review-$(YEAR).pdf | awk '{print "Wrote " $$NF " (" $$5 ")"}'

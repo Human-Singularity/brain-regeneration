@@ -1,0 +1,36 @@
+{{- /* One pie with its legend, drawn as inline SVG at build time.
+     Context: title, note, year, total, total_text and parts, each part with
+     label, n, text (n as printed), color and, for a lighter shade, tint.
+     Slices run clockwise from twelve o'clock with a 2px white gap; each has a hover title,
+     and the legend carries the names, values and shares. */ -}}
+{{- $total := float .total -}}
+<div class="ar-pie">
+	<p class="ar-pie-title">{{ .title }} <span class="ar-pie-total">{{ .total_text }}</span></p>
+	<p class="ar-pie-note">{{ .note }}</p>
+	<svg viewBox="0 0 180 180" class="ar-pie-svg" role="img" aria-label="{{ .title }} {{ .year }}: {{ range $k, $p := .parts }}{{ if $k }}, {{ end }}{{ $p.label }} {{ $p.text }}{{ end }}">
+		{{- $cx := 90.0 -}}{{- $cy := 90.0 -}}{{- $r := 86.0 -}}
+		{{- $a := mul -0.5 math.Pi -}}
+		{{- range .parts }}
+		{{- $frac := div (float .n) (math.Max $total 0.01) -}}
+		{{- $share := mul $frac 100 -}}
+		<g class="ar-slice">
+			<title>{{ .label }}: {{ .text }} ({{ if lt $share 1.0 }}under 1{{ else }}{{ math.Round $share }}{{ end }}%)</title>
+			{{- if ge $frac 0.9999 }}
+			<circle cx="{{ $cx }}" cy="{{ $cy }}" r="{{ $r }}" fill="{{ .color }}"{{ if .tint }} fill-opacity="0.5"{{ end }}/>
+			{{- else }}
+			{{- $b := add $a (mul $frac (mul 2 math.Pi)) -}}
+			{{- $x0 := add $cx (mul $r (math.Cos $a)) -}}{{- $y0 := add $cy (mul $r (math.Sin $a)) -}}
+			{{- $x1 := add $cx (mul $r (math.Cos $b)) -}}{{- $y1 := add $cy (mul $r (math.Sin $b)) -}}
+			<path d="M{{ $cx }},{{ $cy }} L{{ $x0 }},{{ $y0 }} A{{ $r }},{{ $r }} 0 {{ if gt $frac 0.5 }}1{{ else }}0{{ end }} 1 {{ $x1 }},{{ $y1 }} Z" fill="{{ .color }}"{{ if .tint }} fill-opacity="0.5"{{ end }}/>
+			{{- $a = $b -}}
+			{{- end }}
+		</g>
+		{{- end }}
+	</svg>
+	<ul class="ar-pie-legend">
+		{{- range .parts }}
+		{{- $share := mul (div (float .n) (math.Max $total 0.01)) 100 }}
+		<li><span class="ar-swatch" style="background: {{ .color | safeCSS }}{{ if .tint }}; opacity: 0.5{{ end }}"></span><span class="ar-pie-label">{{ .label }}</span><span class="ar-pie-value">{{ .text }}</span><span class="ar-pie-share">{{ if lt $share 1.0 }}&lt;1{{ else }}{{ math.Round $share }}{{ end }}%</span></li>
+		{{- end }}
+	</ul>
+</div>
