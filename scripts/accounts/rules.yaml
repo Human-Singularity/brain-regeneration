@@ -1,0 +1,89 @@
+# Rules for turning Paperless invoices and the Stripe export into the yearly
+# accounts in data/accounts/YYYY.yaml. Read by build_ledger.py and fetch_paperless.py.
+
+# The non-profit that runs Brain-Regeneration.
+organisation:
+  name: Human Singularity Network
+  tax_id: "517563363"
+
+# Paperless tag holding the non-profit's documents.
+paperless_tag: non-profit
+
+# Tax IDs fetch_paperless.py looks for in a document's text when the
+# NIF_Adquirente custom field is empty.
+known_tax_ids:
+  - "517563363"   # Human Singularity Network
+  - "517182556"   # the other Postmark account (not a Brain-Regeneration cost)
+
+# Suppliers whose invoices are Brain-Regeneration expenses.
+#   category      rollup group: domain, email, fees, hosting
+#   monthly       expect one charge a month; a month with no priced document is reported as a gap
+#   buyer_tax_id  only documents billed to this tax ID count
+#   title_excludes  documents whose title contains one of these are another account's
+suppliers:
+  DigitalOcean:
+    category: hosting
+    description: Server for the GregoryAi database and API
+    monthly: true
+  Postmark:
+    category: email
+    description: Email delivery for newsletters, digests and alerts
+    monthly: true
+    buyer_tax_id: "517563363"
+  Cloudflare:
+    category: domain
+    description: Domain registration and DNS
+  Stripe:
+    category: fees
+    description: Payment processing fees on donations
+    # PENN4MAF is a second Stripe account, not the Human Singularity one (ZFRKCVM9).
+    title_excludes:
+      - PENN4MAF
+
+# Per-document rules, keyed by Paperless document ID.
+#   include      take the document even though it lacks the non-profit tag
+#   exclude      leave the document out (not a Brain-Regeneration cost)
+#                (fetch_paperless.py pulls these one by one)
+#   description  replaces the supplier's description for this document
+#   lines        parts of the invoice booked under another category, in the
+#                invoice's currency; the rest stays under the supplier's category.
+#                chart_label puts a short note on that month's bar in the monthly chart.
+documents:
+  3768:   # Cloudflare, 29 June 2025: renewal Jul 2025 to Jul 2026, $10.44, in Lisbon Collective's books
+    include: true
+    description: brain-regeneration.com domain renewal (paid by Lisbon Collective)
+  4855:   # Cloudflare, 29 June 2026: renewal Jul 2026 to Jul 2027, $10.46, in Lisbon Collective's books
+    include: true
+    description: brain-regeneration.com domain renewal (paid by Lisbon Collective)
+  4064:   # Cloudflare, 19 October 2025: human-singularity.org, two years (Oct 2025 to Oct 2027)
+    # The non-profit's own website. All of it counts in 2025, the year it was invoiced.
+    description: human-singularity.org domain, two years (the non-profit's own website)
+  5099:   # Stripe Tax Invoice ZFRKCVM9-2026-07, €9.96 in all
+    lines:
+      - category: domain
+        description: Custom domain for the Stripe donation page (switched off afterwards)
+        amount: 8.76
+        chart_label: Stripe custom domain
+
+# Correspondents in the tag that are not Brain-Regeneration expenses.
+#   Human Singularity Foundation: donation invoices; donations come from the Stripe export instead
+#   Nature Science Technologies: not a project expense
+excluded_correspondents:
+  - Human Singularity Foundation
+  - Nature Science Technologies
+  - johnny five
+
+# Donors shown by organisation name instead of an obfuscated email.
+organisation_donors:
+  lisboncollective.com: Lisbon Collective
+
+# Webmail domains kept readable when obfuscating a donor's email
+# (the domain says nothing about who they are).
+public_mail_domains:
+  - gmail.com
+  - hotmail.com
+  - outlook.com
+  - yahoo.com
+  - mail.com
+  - icloud.com
+  - protonmail.com

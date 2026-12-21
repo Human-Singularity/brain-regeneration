@@ -1,0 +1,4 @@
+{{- /* The ledger for a report page, from data/accounts/YYYY.yaml (built by scripts/accounts/build_ledger.py). */ -}}
+{{- $l := false -}}
+{{- with hugo.Data.accounts -}}{{- $l = index . (string $.Params.year) -}}{{- end -}}
+{{- return $l -}}

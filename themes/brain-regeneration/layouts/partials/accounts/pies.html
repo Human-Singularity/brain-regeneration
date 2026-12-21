@@ -1,0 +1,43 @@
+{{- /* Money in and money out as two pies, side by side.
+     Context: the ledger (data/accounts/YYYY.yaml).
+     Money in: donors by amount (summary.donors_top, at most five slices), in one slate
+     ramp, darkest for the largest; the ramp passes the dataviz validator as an ordinal ramp.
+     Money out: the expense categories in their chart colours, so they match the monthly chart;
+     a single charge named in rules.yaml (chart_label) is split out of its category.
+     Each pie is drawn by pie.html. */ -}}
+{{- $l := . -}}
+{{- $s := $l.summary -}}
+{{- $ramp := slice "#1F3A4D" "#3B5C73" "#5C7F98" "#7E9DB3" "#9DB6C8" -}}
+
+{{- $in := slice -}}
+{{- range $i, $d := $s.donors_top }}
+{{- $in = $in | append (dict "label" $d.label "eur" $d.eur "color" (index $ramp (math.Min $i 4 | int))) -}}
+{{- end -}}
+
+{{- /* A charge with a chart_label (rules.yaml) gets its own slice after its category,
+     in a lighter shade of the category colour, so it can be told apart. */ -}}
+{{- $out := slice -}}
+{{- range partial "accounts/categories.html" $l }}
+{{- $key := .key -}}{{- $c := . -}}
+{{- $rest := 0.0 -}}{{- $named := dict -}}{{- $order := slice -}}
+{{- range $e := $l.expenses }}{{ if eq $e.category $key }}
+{{- with $e.chart_label }}
+{{- if not (isset $named .) }}{{ $order = $order | append . }}{{ end -}}
+{{- $named = merge $named (dict . (add (index $named . | default 0.0) $e.amount_eur)) -}}
+{{- else }}{{ $rest = add $rest $e.amount_eur }}{{ end -}}
+{{- end }}{{ end -}}
+{{- if gt $rest 0.004 }}{{ $out = $out | append (dict "label" $c.label "eur" (div (math.Round (mul $rest 100)) 100.0) "color" $c.color) }}{{ end -}}
+{{- range $order }}{{ $out = $out | append (dict "label" . "eur" (div (math.Round (mul (index $named .) 100)) 100.0) "color" $c.color "tint" true) }}{{ end -}}
+{{- end -}}
+
+<figure class="ar-pies">
+	<div class="ar-pies-row">
+		{{- range slice (dict "title" "Donations" "total" $s.donations_total "parts" $in "note" "")
+		              (dict "title" "Expenses" "total" $s.expenses_total "parts" $out "note" "") }}
+		{{- $parts := slice -}}
+		{{- range .parts }}{{ $parts = $parts | append (merge . (dict "n" .eur "text" (partial "accounts/money.html" (dict "n" .eur)))) }}{{ end -}}
+		{{- partial "accounts/pie.html" (merge . (dict "year" $l.year "total_text" (partial "accounts/money.html" (dict "n" .total)) "parts" $parts)) }}
+		{{- end }}
+	</div>
+	<figcaption>Our top donors and expenses for {{ $l.year }}. Sources: the {{ $l.organisation }}'s Stripe payments and supplier invoices.</figcaption>
+</figure>

@@ -1,0 +1,8 @@
+{{- /* The report editions, newest first, each with its PDF. Used on the transparency page. */ -}}
+{{- with site.GetPage "/annual-reports" -}}
+<ul>
+	{{- range .Pages.ByParam "year" | collections.Reverse }}
+	<li><a href="{{ .RelPermalink }}">{{ .Title }}</a>{{ with partial "accounts/pdf.html" . }} (<a href="{{ . }}">PDF</a>){{ end }}</li>
+	{{- end }}
+</ul>
+{{- end -}}

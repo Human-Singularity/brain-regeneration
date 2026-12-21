@@ -1,0 +1,7 @@
+# Extra Hugo config for `make annual-report-pdf`: also renders /annual-reports/YYYY/print.html,
+# the page the PDF is printed from. Normal builds leave it out, so it is never published.
+[[cascade]]
+outputs = ["html", "print"]
+[cascade.target]
+path = "/annual-reports/*"
+kind = "page"
