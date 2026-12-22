@@ -1,0 +1,24 @@
+{{- /* How the accounts are calculated. Usage: partial "accounts/method.html" (dict "ledger" $l "downloads" true) */ -}}
+{{- $l := .ledger -}}
+{{- $downloads := .downloads -}}
+<ul>
+	<li>Donations are every successful payment to the {{ $l.organisation }}'s Stripe account in {{ $l.year }}, net of refunds. Stripe's fees appear under expenses, from Stripe's monthly fee invoices.</li>
+	<li>Expenses are the invoices of the suppliers that run the observatory, dated in {{ $l.year }}. Costs the {{ $l.organisation }} pays for its other projects are left out.</li>
+	{{- if $downloads }}
+	<li>The invoices offered for download are copies with addresses, email addresses, card digits and account numbers removed.</li>
+	{{- end }}
+	<li>Dollar invoices are converted to euro at the European Central Bank reference rate on the invoice date.</li>
+	<li>Individual donors appear with a partially hidden email address. We never publish, share or sell donor details.</li>
+	<li>The {{ $l.organisation }} is a non-profit registered in Portugal ({{ $l.tax_id }}). Read more on our <a href="{{ "/transparency/" | absURL }}">transparency page</a>.</li>
+	<li>Data pulled on {{ (time.AsTime $l.pulled) | time.Format "2 January 2006" }}.</li>
+</ul>
+{{- with $l.gaps }}
+<div class="ar-gaps">
+	<p><strong>Still being reconciled.</strong> These months have no invoice amount yet and are not counted above:</p>
+	<ul>
+		{{- range . }}
+		<li>{{ .supplier }}, {{ (time.AsTime (printf "%s-01" .month)) | time.Format "January 2006" }}</li>
+		{{- end }}
+	</ul>
+</div>
+{{- end }}

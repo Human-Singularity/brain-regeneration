@@ -1,0 +1,8 @@
+# Research GregoryAi tracked for the annual report. Counts of MS papers by publication date and
+# MS trials by registration date, 1 January to 31 December 2025. They keep growing as older
+# records are added, so change `pulled` together with the numbers.
+year: 2025
+pulled: '2026-12-22'
+subject: multiple sclerosis
+papers: 10342
+trials: 363

@@ -1,11 +1,12 @@
-{{- /* Money in and money out as two pies, side by side.
-     Context: the ledger (data/accounts/YYYY.yaml).
+{{- /* Money in and money out as pies: both side by side (the PDF edition), or one of them.
+     Usage: partial "accounts/pies.html" (dict "ledger" $l), plus "only" "donations" or "expenses" for one.
      Money in: donors by amount (summary.donors_top, at most five slices), in one slate
      ramp, darkest for the largest; the ramp passes the dataviz validator as an ordinal ramp.
      Money out: the expense categories in their chart colours, so they match the monthly chart;
      a single charge named in rules.yaml (chart_label) is split out of its category.
      Each pie is drawn by pie.html. */ -}}
-{{- $l := . -}}
+{{- $l := .ledger -}}
+{{- $only := .only | default "" -}}
 {{- $s := $l.summary -}}
 {{- $ramp := slice "#1F3A4D" "#3B5C73" "#5C7F98" "#7E9DB3" "#9DB6C8" -}}
 
@@ -30,14 +31,23 @@
 {{- range $order }}{{ $out = $out | append (dict "label" . "eur" (div (math.Round (mul (index $named .) 100)) 100.0) "color" $c.color "tint" true) }}{{ end -}}
 {{- end -}}
 
+{{- $pies := slice -}}
+{{- if ne $only "expenses" }}{{ $pies = $pies | append (dict "title" "Donations" "total" $s.donations_total "parts" $in "note" "") }}{{ end -}}
+{{- if ne $only "donations" }}{{ $pies = $pies | append (dict "title" "Expenses" "total" $s.expenses_total "parts" $out "note" "") }}{{ end -}}
+
 <figure class="ar-pies">
-	<div class="ar-pies-row">
-		{{- range slice (dict "title" "Donations" "total" $s.donations_total "parts" $in "note" "")
-		              (dict "title" "Expenses" "total" $s.expenses_total "parts" $out "note" "") }}
+	<div class="ar-pies-row{{ if $only }} ar-pies-row--one{{ end }}">
+		{{- range $pies }}
 		{{- $parts := slice -}}
 		{{- range .parts }}{{ $parts = $parts | append (merge . (dict "n" .eur "text" (partial "accounts/money.html" (dict "n" .eur)))) }}{{ end -}}
 		{{- partial "accounts/pie.html" (merge . (dict "year" $l.year "total_text" (partial "accounts/money.html" (dict "n" .total)) "parts" $parts)) }}
 		{{- end }}
 	</div>
+	{{- if eq $only "donations" }}
+	<figcaption>Our top donors for {{ $l.year }}. Source: the {{ $l.organisation }}'s Stripe payments.</figcaption>
+	{{- else if eq $only "expenses" }}
+	<figcaption>Our expenses for {{ $l.year }}. Source: supplier invoices.</figcaption>
+	{{- else }}
 	<figcaption>Our top donors and expenses for {{ $l.year }}. Sources: the {{ $l.organisation }}'s Stripe payments and supplier invoices.</figcaption>
+	{{- end }}
 </figure>

@@ -1,19 +1,6 @@
-{{- /* Contacts, the last section of an annual report. Context: the ledger.
-     The email and phone are the press page's (content/press/_index.md, `contacts`). */ -}}
-{{- $l := . -}}
+{{- /* Contacts, the last section of an annual report. Context: the ledger. */ -}}
 <section class="ar-section" id="contacts">
 	<h2>Contacts</h2>
 	<p>Questions about this report, or want to help? We would love to hear from you.</p>
-	<dl class="ar-contacts">
-		{{- with site.GetPage "/press" }}{{ with .Params.contacts }}
-		{{- with .email }}
-		<div><dt>Email</dt><dd><a href="mailto:{{ . }}">{{ . }}</a></dd></div>
-		{{- end }}
-		{{- with .phone }}
-		<div><dt>Phone</dt><dd><a href="tel:{{ replaceRE `[^+0-9]` "" . }}">{{ . }}</a></dd></div>
-		{{- end }}
-		{{- end }}{{ end }}
-		<div><dt>Website</dt><dd><a href="{{ "/" | absURL }}">{{ (urls.Parse site.BaseURL).Host }}</a></dd></div>
-		<div><dt>Organisation</dt><dd><a href="https://human-singularity.org/">{{ $l.organisation }}</a>, {{ $l.tax_id }}</dd></div>
-	</dl>
+	{{ partial "accounts/contacts-list.html" . }}
 </section>

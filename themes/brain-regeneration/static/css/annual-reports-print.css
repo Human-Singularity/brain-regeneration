@@ -69,6 +69,24 @@ body.ar-print {
 .ar-cover-foot { font-family: 'Inter', sans-serif; font-size: 9pt; color: #1A6B6A; }
 .ar-cover-foot p { margin: 0 0 1mm; }
 
+/* Portrait beside the foreword. Its caption is a name, so it stays out of the figure count. */
+.ar-print-portrait { float: right; width: 46mm; margin: 1mm 0 5mm 8mm; }
+.ar-print-portrait img { display: block; width: 100%; height: auto; border-radius: 2mm; }
+.ar-col .ar-print-portrait figcaption { counter-increment: none; margin-top: 2mm; font: 8pt 'Inter', sans-serif; color: #6B6B6B; }
+.ar-col .ar-print-portrait figcaption::before { content: none; }
+
+/* Research and highlights: the web page's words, set for A4 */
+.ar-print #research, .ar-print #highlights { break-inside: avoid; }
+.ar-print .ar-research { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 8mm; }
+.ar-print .ar-research h2 { grid-column: 1 / -1; }
+.ar-print .ar-research p { margin: 0; }
+.ar-print .ar-research strong { display: block; font-family: 'Inter', sans-serif; font-size: 20pt; font-weight: 700; line-height: 1.2; color: #1A6B6A; }
+.ar-print .ar-source { font: 8pt 'Inter', sans-serif; color: #6B6B6B; margin: 3mm 0 0; }
+.ar-print .ar-highlights { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6mm; }
+.ar-print .ar-highlights > div { border-top: 1px solid #1A6B6A; padding-top: 3mm; }
+.ar-print .ar-highlights h3 { margin: 0 0 2mm; font-size: 10.5pt; letter-spacing: 0; text-transform: none; color: #3A3A3A; }
+.ar-print .ar-highlights p { margin: 0; }
+
 /* Sections: each starts on a new page except where they fit together */
 .ar-print .ar-section { margin-bottom: 10mm; }
 .ar-print #key-figures { break-inside: avoid; } /* shares a page with a short foreword */

@@ -91,6 +91,13 @@ functions/            Cloudflare Pages Functions — server-side head injection 
                       purge token has it). Run it by hand to purge without a deploy.
 ```
 
+### Annual reports (`/annual-reports/YYYY/`)
+
+- **Web page:** `layouts/annual-reports/single.html` → `partials/accounts/hero.html` and `report-web.html`, styled by `annual-reports-web.css`.
+- **Accounts page** (`/annual-reports/YYYY/accounts/`): `layouts/annual-reports/accounts.html`, one content file per year (`content/annual-reports/accounts-YYYY.md`).
+- **PDF edition:** `single.print.html` → `partials/accounts/report-print.html`. It has its own body, so web changes don't reach it. It shares the foreword, portrait, highlights, research counts, pies, tables and method notes. Run `make annual-report-pdf YEAR=YYYY` after changing any of those.
+- **Figures** come from `data/accounts/`, `data/visitors/` and `data/research/` (`YYYY.yaml`). The year's own words are in the front matter of `content/annual-reports/YYYY/index.md`: `portrait`, `visitors_note`, `highlights`. `<!--more-->` in the foreword sets where "Keep reading" cuts it.
+
 ### Inside the theme (`themes/brain-regeneration/`)
 
 ```

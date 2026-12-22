@@ -102,6 +102,7 @@
 	.ar-pies--one .ar-pie-title, .ar-pies--one .ar-pie-note { grid-column: 1 / -1; }
 	.ar-pies--one .ar-pie-svg { margin: 0; }
 }
+.ar-pies-row--one { grid-template-columns: minmax(0, 1fr); }
 @media (max-width: 600px) { .ar-pies-row { grid-template-columns: 1fr; } }
 .ar-chart figcaption { font-family: var(--ar-head); font-size: 0.78rem; color: var(--ar-muted); margin-top: 8px; line-height: 1.5; }
 

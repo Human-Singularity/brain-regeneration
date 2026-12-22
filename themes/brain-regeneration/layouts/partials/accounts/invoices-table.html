@@ -1,0 +1,23 @@
+{{- /* Every invoice of the year. Usage: partial "accounts/invoices-table.html" (dict "ledger" $l "downloads" true)
+     The PDF edition lists the invoices; only the web page offers the files.
+     A dev server that was running before the files existed shows dashes until it restarts. */ -}}
+{{- $l := .ledger -}}
+{{- $downloads := .downloads -}}
+{{- $files := printf "/reports/invoices/%v/" $l.year -}}
+<div class="ar-table-wrap"><table class="ar-table ar-table--expenses">
+	<thead><tr><th scope="col">Date</th><th scope="col">Supplier</th><th scope="col">What for</th><th scope="col" class="num">Invoiced</th><th scope="col" class="num">In euro</th>{{ if $downloads }}<th scope="col">Download</th>{{ end }}</tr></thead>
+	<tbody>
+	{{- range $l.expenses }}
+		<tr>
+			<td class="date">{{ .date }}</td>
+			<td>{{ .supplier }}</td>
+			<td>{{ .description }}</td>
+			<td class="num">{{ partial "accounts/money.html" (dict "n" .amount "cur" .currency) }}</td>
+			<td class="num">{{ partial "accounts/money.html" (dict "n" .amount_eur) }}</td>
+			{{- if $downloads }}
+			<td class="file">{{ $file := print $files .invoice_file }}{{ if fileExists (print "static" $file) }}<a href="{{ $file | relURL }}" download aria-label="Download the {{ .supplier }} {{ .document }} of {{ (time.AsTime .date) | time.Format "2 January 2006" }} (PDF)">PDF</a>{{ else }}—{{ end }}</td>
+			{{- end }}
+		</tr>
+	{{- end }}
+	</tbody>
+</table></div>

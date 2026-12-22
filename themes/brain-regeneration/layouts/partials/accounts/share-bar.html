@@ -1,0 +1,4 @@
+{{- /* A thin bar for a share of a total. Usage: partial "accounts/share-bar.html" (dict "n" 5.0 "of" 20.0 "class" "is-org") */ -}}
+{{- $share := 0.0 -}}
+{{- if gt .of 0.0 }}{{ $share = mul (div (float .n) .of) 100 }}{{ end -}}
+<span class="ar-bars-track" aria-hidden="true"><span{{ with .class }} class="{{ . }}"{{ end }} style="width: {{ printf "%.1f" $share | safeCSS }}%"></span></span>

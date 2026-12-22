@@ -1,0 +1,8 @@
+{{- /* Research tracked in the year: heading, two counts and their source, for both editions.
+     Context: a data/research/YYYY.yaml file. */ -}}
+<div class="ar-research">
+	<h2>The research we tracked</h2>
+	<p><strong>{{ partial "accounts/number.html" (dict "n" .papers) }}</strong>papers on {{ .subject }} published in {{ .year }}</p>
+	<p><strong>{{ partial "accounts/number.html" (dict "n" .trials) }}</strong>clinical trials on {{ .subject }} registered in {{ .year }}</p>
+</div>
+<p class="ar-source">Source: GregoryAi database, read on {{ (time.AsTime .pulled) | time.Format "2 January 2006" }}. Counts include {{ .year }} papers and trials that we added later.</p>
