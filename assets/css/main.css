@@ -458,6 +458,15 @@ a:hover {
 	.hero-stat-number { font-size: 1.6rem; }
 }
 
+/* ── Annual report strip, under the homepage hero ── */
+.report-strip { background: var(--color-tint); border-bottom: 1px solid var(--color-border); font-family: var(--font-heading); font-size: 16px; }
+.report-strip .container { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 32px; padding-top: 8px; padding-bottom: 8px; }
+.report-strip p { margin: 0; line-height: 1.5; }
+.report-strip strong { margin-right: 8px; color: var(--color-primary); }
+.report-strip a { padding: 10px 0; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
+.report-strip a:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
+@media (max-width: 767px) { .report-strip .container { padding-top: 14px; padding-bottom: 6px; } .report-strip strong { display: block; } }
+
 /* ── Page Header ── */
 .page-header { padding: 56px 0 40px; }
 
