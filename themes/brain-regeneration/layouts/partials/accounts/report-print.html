@@ -1,10 +1,8 @@
-{{- /* The accounts part of an annual report, shared by the web page and the print edition.
-     Usage: partial "accounts/report-body.html" (dict "page" . "ledger" $l "print" false) */ -}}
+{{- /* The body of an annual report's print edition (single.print.html). The web page is report-web.html.
+     Usage: partial "accounts/report-print.html" (dict "page" . "ledger" $l) */ -}}
 {{- $p := .page -}}
 {{- $l := .ledger -}}
-{{- $print := .print -}}
 {{- $s := $l.summary -}}
-{{- $cats := partial "accounts/categories.html" . -}}
 {{- $through := time.AsTime $l.data_through -}}
 
 {{ with $p.Content }}
@@ -73,48 +71,11 @@
 	{{ partial "accounts/pies.html" $l }}
 	{{ partial "accounts/chart.html" $l }}
 
-	{{ if $print }}<h3>By category</h3>{{ else }}<details class="ar-details"><summary>Expenses by category</summary>{{ end }}
-	<div class="ar-table-wrap"><table class="ar-table ar-table--rollup">
-		<thead><tr><th scope="col">Category</th><th scope="col" class="num">In dollars</th><th scope="col" class="num">In euro</th><th scope="col" class="num">Share</th></tr></thead>
-		<tbody>
-		{{- range $cats }}
-		{{- $key := .key -}}{{- $label := .label -}}{{- $color := .color -}}
-		{{- range $s.expenses_by_category }}{{ if eq .category $key }}
-			<tr>
-				<th scope="row"><span class="ar-swatch" style="background: {{ $color | safeCSS }}"></span>{{ $label }}</th>
-				<td class="num">{{ if gt .usd 0 }}{{ partial "accounts/money.html" (dict "n" .usd "cur" "USD") }}{{ else }}—{{ end }}</td>
-				<td class="num">{{ partial "accounts/money.html" (dict "n" .eur) }}</td>
-				<td class="num">{{ if gt $s.expenses_total 0 }}{{ math.Round (mul (div .eur $s.expenses_total) 100) }}%{{ end }}</td>
-			</tr>
-		{{- end }}{{ end }}
-		{{- end }}
-		</tbody>
-		<tfoot><tr><th scope="row">Total</th><td></td><td class="num">{{ partial "accounts/money.html" (dict "n" $s.expenses_total) }}</td><td class="num">100%</td></tr></tfoot>
-	</table></div>
-	{{ if not $print }}</details>{{ end }}
+	<h3>By category</h3>
+	{{ partial "accounts/rollup-table.html" $l }}
 
-	{{- /* The PDF edition lists the invoices; only the web page offers the files.
-	     A dev server that was running before the files existed shows dashes until it restarts. */ -}}
-	{{- $files := printf "/reports/invoices/%v/" $l.year }}
-	{{ if $print }}<h3>Every invoice</h3>{{ else }}<details class="ar-details"><summary>Every invoice ({{ $s.invoices_count }})</summary>{{ end }}
-	<div class="ar-table-wrap"><table class="ar-table ar-table--expenses">
-		<thead><tr><th scope="col">Date</th><th scope="col">Supplier</th><th scope="col">What for</th><th scope="col" class="num">Invoiced</th><th scope="col" class="num">In euro</th>{{ if not $print }}<th scope="col">Download</th>{{ end }}</tr></thead>
-		<tbody>
-		{{- range $l.expenses }}
-			<tr>
-				<td class="date">{{ .date }}</td>
-				<td>{{ .supplier }}</td>
-				<td>{{ .description }}</td>
-				<td class="num">{{ partial "accounts/money.html" (dict "n" .amount "cur" .currency) }}</td>
-				<td class="num">{{ partial "accounts/money.html" (dict "n" .amount_eur) }}</td>
-				{{- if not $print }}
-				<td class="file">{{ $file := print $files .invoice_file }}{{ if fileExists (print "static" $file) }}<a href="{{ $file | relURL }}" download aria-label="Download the {{ .supplier }} {{ .document }} of {{ (time.AsTime .date) | time.Format "2 January 2006" }} (PDF)">PDF</a>{{ else }}—{{ end }}</td>
-				{{- end }}
-			</tr>
-		{{- end }}
-		</tbody>
-	</table></div>
-	{{ if not $print }}</details>{{ end }}
+	<h3>Every invoice</h3>
+	{{ partial "accounts/invoices-table.html" (dict "ledger" $l "downloads" false) }}
 </section>
 
 <section class="ar-section" id="donations">
@@ -138,41 +99,13 @@
 		<tfoot><tr><th scope="row">Total</th><td class="num">{{ $s.donations_count }}</td><td class="num">{{ partial "accounts/money.html" (dict "n" $s.donations_total) }}</td></tr></tfoot>
 	</table></div>
 
-	{{ if $print }}<h3>Donations by date</h3>{{ else }}<details class="ar-details"><summary>Donations by date ({{ $s.donations_count }})</summary>{{ end }}
-	<div class="ar-table-wrap"><table class="ar-table ar-table--donations">
-		<thead><tr><th scope="col">Date</th><th scope="col">Donor</th><th scope="col">Type</th><th scope="col" class="num">Amount</th></tr></thead>
-		<tbody>
-		{{- range $l.donations }}
-			<tr><td class="date">{{ .date }}</td><td>{{ .donor }}</td><td>{{ if eq .kind "monthly" }}Monthly{{ else }}One-off{{ end }}</td><td class="num">{{ partial "accounts/money.html" (dict "n" .amount) }}</td></tr>
-		{{- end }}
-		</tbody>
-	</table></div>
-	{{ if not $print }}</details>{{ end }}
+	<h3>Donations by date</h3>
+	{{ partial "accounts/donations-table.html" $l }}
 </section>
 
 <section class="ar-section ar-notes" id="method">
 	<h2>How donations and expenses are calculated</h2>
-	<ul>
-		<li>Donations are every successful payment to the {{ $l.organisation }}'s Stripe account in {{ $l.year }}, net of refunds. Stripe's fees appear under expenses, from Stripe's monthly fee invoices.</li>
-		<li>Expenses are the invoices of the suppliers that run the observatory, dated in {{ $l.year }}. Costs the {{ $l.organisation }} pays for its other projects are left out.</li>
-		{{- if not $print }}
-		<li>The invoices offered for download are copies with addresses, email addresses, card digits and account numbers removed.</li>
-		{{- end }}
-		<li>Dollar invoices are converted to euro at the European Central Bank reference rate on the invoice date.</li>
-		<li>Individual donors appear with a partially hidden email address. We never publish, share or sell donor details.</li>
-		<li>The {{ $l.organisation }} is a non-profit registered in Portugal ({{ $l.tax_id }}). Read more on our <a href="{{ "/transparency/" | absURL }}">transparency page</a>.</li>
-		<li>Data pulled on {{ (time.AsTime $l.pulled) | time.Format "2 January 2006" }}.</li>
-	</ul>
-	{{- with $l.gaps }}
-	<div class="ar-gaps">
-		<p><strong>Still being reconciled.</strong> These months have no invoice amount yet and are not counted above:</p>
-		<ul>
-			{{- range . }}
-			<li>{{ .supplier }}, {{ (time.AsTime (printf "%s-01" .month)) | time.Format "January 2006" }}</li>
-			{{- end }}
-		</ul>
-	</div>
-	{{- end }}
+	{{ partial "accounts/method.html" (dict "ledger" $l "downloads" false) }}
 </section>
 
 {{ partial "accounts/contacts.html" $l }}

@@ -1,8 +1,8 @@
-{{- /* Expense categories in stacking order, with the chart colour for each.
+{{- /* Expense categories in stacking order, with the chart colour and a short description of each.
      The four colours pass the dataviz palette validator (CVD-separated, >= 3:1 on white). */ -}}
 {{- return slice
-	(dict "key" "hosting" "label" "Hosting" "color" "#00908B")
-	(dict "key" "email" "label" "Email" "color" "#C9731C")
-	(dict "key" "domain" "label" "Domain" "color" "#5574C2")
-	(dict "key" "fees" "label" "Payment fees" "color" "#A8467A")
+	(dict "key" "hosting" "label" "Hosting" "color" "#00908B" "what" "The servers behind the GregoryAi database and API")
+	(dict "key" "email" "label" "Email" "color" "#C9731C" "what" "The service that delivers newsletters and alerts")
+	(dict "key" "domain" "label" "Domain" "color" "#5574C2" "what" "brain-regeneration.com and human-singularity.org")
+	(dict "key" "fees" "label" "Payment fees" "color" "#A8467A" "what" "What Stripe charges on each transaction")
 -}}

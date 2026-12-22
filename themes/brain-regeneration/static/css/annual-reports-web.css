@@ -1,0 +1,134 @@
+/* The web edition of an annual report and its accounts page. Loaded after annual-reports.css,
+   which holds what the PDF edition shares. Tokens come from main.css. */
+
+.ar-web { --ar-dark: #194E4C; --ar-soft: #8DBAB8; --ar-head: var(--font-heading); }
+
+.ar-band { padding: 80px 0; background: var(--color-secondary); }
+.ar-band--tint { padding: 64px 0; background: var(--color-tint); }
+.ar-band--white { background: #FFFFFF; }
+.ar-band--dark { background: var(--ar-dark); color: rgba(255, 255, 255, 0.9); }
+.ar-band--dark h2, .ar-band--dark h3 { color: #FFFFFF; }
+.ar-band h2 { font-size: 2rem; letter-spacing: -0.01em; margin-bottom: 12px; }
+.ar-band .ar-section h2 { font-size: 1.6rem; margin-bottom: 20px; }
+.ar-band .container > .ar-section:last-child { margin-bottom: 0; }
+.ar-intro { max-width: 720px; margin-bottom: 32px; }
+.ar-source { font-family: var(--ar-head); font-size: 14px; color: #555555; margin: 32px 0 0; }
+
+/* Hero */
+.ar-hero { padding: 56px 0 72px; }
+.ar-hero-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 48px 64px; align-items: center; }
+.ar-hero .ar-crumbs, .ar-accounts-header .ar-crumbs { color: rgba(255, 255, 255, 0.88); margin-bottom: 24px; }
+.ar-hero .ar-crumbs a, .ar-accounts-header .ar-crumbs a { color: #FFFFFF; text-decoration: underline; text-underline-offset: 3px; }
+.ar-hero h1 { font-size: 3.2rem; line-height: 1.1; letter-spacing: -0.02em; margin-bottom: 20px; text-wrap: balance; }
+.ar-hero .ar-hero-lead { font-size: 21px; line-height: 1.5; color: #FFFFFF; margin-bottom: 32px; }
+
+/* Donations against expenses */
+.ar-balance { background: #FFFFFF; color: var(--color-text); border-radius: var(--radius); padding: 32px; font-family: var(--font-heading); }
+.ar-balance-head { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; }
+.ar-balance-head h2 { font-size: 16px; color: var(--color-text); margin: 0; }
+.ar-balance-head span { font-size: 28px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ar-balance-bar { display: flex; gap: 2px; height: 44px; margin: 10px 0; }
+.ar-balance-bar span { flex: 1 1 0; background: var(--color-primary); }
+.ar-balance-bar span:first-child { border-radius: 4px 0 0 4px; }
+.ar-balance-bar span:last-child { border-radius: 0 4px 4px 0; }
+.ar-balance-bar span:only-child { border-radius: 4px; }
+.ar-balance-bar .is-org { background: #8DBAB8; }
+.ar-balance-bar .is-spent { background: #194E4C; }
+.ar-balance-bar .is-gap { background: var(--color-tint); box-shadow: inset 0 0 0 2px var(--color-primary); }
+.ar-balance-key { display: flex; justify-content: space-between; gap: 16px; list-style: none; padding: 0; margin: 0; font-size: 14px; line-height: 1.4; }
+.ar-balance-key strong { display: block; font-weight: 600; }
+.ar-balance-key li:last-child:not(:first-child) { text-align: right; }
+.ar-balance-key + .ar-balance-head { margin-top: 28px; padding-top: 24px; border-top: 1px solid var(--color-border); }
+
+/* Foreword */
+.ar-foreword-grid { display: grid; grid-template-columns: 300px minmax(0, 720px); gap: 40px 72px; }
+.ar-portrait { margin: 24px 0 0; }
+.ar-portrait img { display: block; width: 100%; max-width: 300px; height: auto; border-radius: var(--radius); }
+.ar-portrait figcaption { font-family: var(--ar-head); font-size: 14px; color: #555555; margin-top: 12px; }
+.ar-foreword-open > p:first-child { font-size: 22px; line-height: 1.5; }
+.ar-foreword-open > p:last-child { margin-bottom: 16px; }
+
+/* Text that opens in place */
+.ar-toggle summary { display: flex; align-items: center; gap: 10px; min-height: 44px; margin-bottom: 8px; cursor: pointer; list-style: none; font-family: var(--ar-head); font-size: 16px; font-weight: 600; color: var(--color-primary); }
+.ar-toggle summary::-webkit-details-marker { display: none; }
+.ar-toggle summary::before { content: ""; width: 7px; height: 7px; margin: 0 4px 0 2px; border: solid currentColor; border-width: 2px 2px 0 0; transform: rotate(45deg); transition: transform 200ms ease; }
+.ar-toggle[open] summary::before { transform: rotate(135deg); }
+.ar-toggle summary:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
+.ar-toggle:not([open]) .when-open, .ar-toggle[open] .when-closed { display: none; }
+.ar-toggle .ar-visitors-note { max-width: 720px; color: inherit; font-size: inherit; }
+
+/* Research */
+.ar-research { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px 48px; }
+.ar-research p { margin: 0; }
+.ar-research strong { display: block; font-family: var(--ar-head); font-size: 56px; font-weight: 700; line-height: 1.1; letter-spacing: -0.02em; color: var(--color-primary); margin-bottom: 8px; }
+
+/* Visitors */
+.ar-visitors-grid { display: grid; grid-template-columns: minmax(0, 2.2fr) minmax(0, 1fr); gap: 24px; margin-bottom: 16px; }
+.ar-visitors-grid .ar-chart { margin: 0; padding: 28px; }
+.ar-visitors-grid figcaption { font-size: 14px; color: #555555; }
+@media (min-width: 601px) { .ar-visitors-grid .ar-months, .ar-visitors-grid .ar-months li { height: 262px; } }
+.ar-months .is-low .ar-months-bar { background: var(--ar-soft); }
+.ar-deltas { display: flex; flex-direction: column; justify-content: space-between; margin: 0; font-family: var(--ar-head); border-bottom: 1px solid var(--color-border); }
+.ar-deltas div { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 0 12px; padding: 14px 0; border-top: 1px solid var(--color-border); }
+.ar-deltas dt { grid-area: 2 / 1; font-size: 14px; font-weight: 400; color: #555555; }
+.ar-deltas dd { margin: 0; font-size: 26px; font-weight: 700; line-height: 1.4; }
+.ar-deltas .ar-delta { grid-area: 1 / 2; font-size: 16px; font-weight: 600; }
+
+/* Costs and donors */
+.ar-money-grid, .ar-records-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 48px 64px; }
+.ar-records-grid { gap: 0 48px; }
+.ar-records-grid > * { min-width: 0; }
+#accounts h2 { margin-bottom: 36px; }
+#accounts h3 { font-size: 1.25rem; color: var(--color-text); margin-bottom: 8px; }
+.ar-bars { list-style: none; padding: 0; margin: 0; font-family: var(--ar-head); }
+.ar-bars li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 16px; padding: 14px 0; border-top: 1px solid var(--color-border); font-size: 16px; font-weight: 600; }
+.ar-bars-name { overflow-wrap: anywhere; }
+.ar-bars-name small, .ar-bars-note { font-size: 14px; font-weight: 400; color: #555555; }
+.ar-bars-name small { margin-left: 4px; }
+.ar-bars-value { font-variant-numeric: tabular-nums; }
+.ar-bars-note { grid-column: 1 / -1; }
+.ar-bars-track { grid-column: 1 / -1; height: 10px; margin-top: 8px; background: var(--color-tint); border-radius: 4px; }
+.ar-bars-track span { display: block; height: 100%; background: var(--color-primary); border-radius: 4px; }
+.ar-bars-track .is-org { background: var(--ar-soft); }
+.ar-bars-track .is-spent { background: var(--ar-dark); }
+.ar-accounts-link { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 32px; margin-top: 48px; padding: 28px 32px; background: var(--color-tint); border-radius: var(--radius); }
+.ar-accounts-link p { margin: 0; font-size: 19px; }
+.ar-accounts-link a { padding: 11px 0; font-family: var(--ar-head); font-size: 16px; font-weight: 600; color: var(--color-primary); text-decoration: underline; text-underline-offset: 4px; }
+
+/* Highlights */
+#highlights h2 { margin-bottom: 40px; }
+.ar-highlights { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 32px 48px; }
+.ar-highlights > div { border-top: 1px solid rgba(255, 255, 255, 0.4); padding-top: 20px; }
+.ar-highlights h3 { font-size: 1.25rem; margin-bottom: 10px; }
+.ar-highlights p { margin: 0; }
+
+#contacts .ar-intro { font-size: 19px; }
+
+/* Accounts page */
+.ar-accounts-header { background: #194E4C; color: #FFFFFF; padding: 48px 0 56px; }
+.ar-accounts-header h1 { color: #FFFFFF; font-size: 2.6rem; margin-bottom: 14px; }
+.ar-accounts-header p { margin: 0; font-size: 19px; }
+
+@media (max-width: 480px) { /* four columns without scrolling */
+	.ar-table--donations { font-size: 0.78rem; }
+	.ar-table--donations th, .ar-table--donations td { padding: 9px 7px; }
+	.ar-table--donations td { white-space: nowrap; }
+}
+@media (max-width: 991px) {
+	.ar-hero-grid, .ar-visitors-grid, .ar-money-grid, .ar-records-grid { grid-template-columns: minmax(0, 1fr); }
+	.ar-foreword-grid { grid-template-columns: 220px minmax(0, 1fr); gap: 32px 48px; }
+}
+@media (max-width: 767px) {
+	.ar-band, .ar-band--tint { padding: 48px 0; }
+	.ar-band h2 { font-size: 1.6rem; }
+	.ar-hero { padding: 40px 0 48px; }
+	.ar-hero h1, .ar-accounts-header h1 { font-size: 2.2rem; }
+	.ar-hero .ar-hero-lead { font-size: 19px; }
+	.ar-balance { padding: 24px 20px; }
+	.ar-foreword-grid, .ar-research { grid-template-columns: minmax(0, 1fr); }
+	.ar-portrait img { max-width: 220px; }
+	.ar-foreword-open > p:first-child { font-size: 20px; }
+	.ar-visitors-grid .ar-chart { padding: 20px 16px; }
+	.ar-accounts-link { padding: 20px; }
+	#contacts .container { gap: 0; }
+}

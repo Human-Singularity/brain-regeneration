@@ -27,7 +27,6 @@
 		</ol>
 		<figcaption>Visitors per month in {{ .year }}. Source: our own Umami analytics, read on {{ (time.AsTime .pulled) | time.Format "2 January 2006" }}.</figcaption>
 	</figure>
-	<p class="ar-visitors-note">These figures are estimates. We removed visits that looked automated, including all visits from {{ delimit .excluded_countries ", " " and " }}, where we couldn't tell readers from bots
-		{{- range .excluded_days }}, and all visits from {{ (time.AsTime .first) | time.Format "2 January" }} to {{ (time.AsTime .last) | time.Format "2 January" }}, when a burst of automated traffic reached the site{{ end }}. We also left out anyone who opened {{ .team_pages }} or more pages in a month as they were probably one of us working on the site. {{ sub .year 1 }} was recalculated the same way for consistency{{ if where hugo.Data.annual_reports_earlier "year" (sub .year 1) }}, so its figures differ from those in that year's report{{ end }}. Someone who returned in a later month{{ if gt (len .sites) 1 }}, or used both sites,{{ end }} is counted again. The bounce rate is the share of visits that ended after one page; those count as 0 seconds.</p>
+	{{ partial "accounts/visitors-note.html" . }}
 </section>
 {{- end }}{{ end }}
