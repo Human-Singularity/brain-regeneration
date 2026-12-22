@@ -91,6 +91,10 @@ functions/            Cloudflare Pages Functions — server-side head injection 
                       purge token has it). Run it by hand to purge without a deploy.
 ```
 
+### Contact page (`/contact/`)
+
+`layouts/_default/contact.html`, styled by `contact.css`. The text and the "How can we help?" rows are front matter in `content/contact.html`. The email and phone come from `contacts` in `content/press/_index.md`, which the press page and annual reports also read, so change them there.
+
 ### Annual reports (`/annual-reports/YYYY/`)
 
 - **Web page:** `layouts/annual-reports/single.html` → `partials/accounts/hero.html` and `report-web.html`, styled by `annual-reports-web.css`.
