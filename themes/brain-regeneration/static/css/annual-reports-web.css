@@ -78,6 +78,9 @@
 .ar-money-grid, .ar-records-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 48px 64px; }
 .ar-records-grid { gap: 0 48px; }
 .ar-records-grid > * { min-width: 0; }
+.ar-records-grid .ar-pies { margin-top: 0; }
+.ar-records-grid .ar-table-wrap + .ar-pies { margin-top: 24px; }
+.ar-records-grid h2:not(:first-child) { margin-top: 40px; }
 #accounts h2 { margin-bottom: 36px; }
 #accounts h3 { font-size: 1.25rem; color: var(--color-text); margin-bottom: 8px; }
 .ar-bars { list-style: none; padding: 0; margin: 0; font-family: var(--ar-head); }
@@ -113,6 +116,13 @@
 	.ar-table--donations { font-size: 0.78rem; }
 	.ar-table--donations th, .ar-table--donations td { padding: 9px 7px; }
 	.ar-table--donations td { white-space: nowrap; }
+	.ar-table--donations td:nth-child(2) { white-space: normal; overflow-wrap: anywhere; } /* only the donor wraps */
+}
+@media (max-width: 374px) {
+	.ar-table--rollup { font-size: 0.78rem; }
+	.ar-table--rollup th, .ar-table--rollup td { padding: 9px 6px; }
+	.ar-table--donations th, .ar-table--donations td { padding: 9px 4px; }
+	.ar-table--rollup thead th, .ar-table--donations thead th { font-size: 0.68rem; letter-spacing: 0; }
 }
 @media (max-width: 991px) {
 	.ar-hero-grid, .ar-visitors-grid, .ar-money-grid, .ar-records-grid { grid-template-columns: minmax(0, 1fr); }

@@ -17,6 +17,19 @@
 	{{ . }}
 </section>
 {{ end }}
+
+{{- with $p.Params.highlights }}
+<section class="ar-section" id="highlights">
+	{{ partial "accounts/highlights.html" (dict "year" $l.year "items" .) }}
+</section>
+{{- end }}
+
+{{- with hugo.Data.research }}{{ with index . (string $l.year) }}
+<section class="ar-section" id="research">
+	{{ partial "accounts/research.html" . }}
+</section>
+{{- end }}{{ end }}
+
 <section class="ar-section" id="key-figures">
 	<h2>Key figures for {{ $l.year }}</h2>
 	<p class="ar-asof">{{ if $l.complete }}{{ else }}Figures to {{ $through | time.Format "2 January 2006" }}; this edition becomes final once the December invoices arrive.{{ end }}</p>
@@ -74,7 +87,7 @@
 <section class="ar-section" id="expenses">
 	<h2>Operational expenses</h2>
 	<p>The observatory spent <strong>{{ partial "accounts/money.html" (dict "n" $s.expenses_total) }}</strong> in {{ $l.year }}{{ if not $l.complete }} up to {{ $through | time.Format "2 January" }}{{ end }}. All of which was meant to keep the service running: the servers behind the GregoryAi database and API, the email service that delivers newsletters and alerts, the domain, and the fees Stripe charges on each transaction.</p>
-	{{ partial "accounts/pies.html" $l }}
+	{{ partial "accounts/pies.html" (dict "ledger" $l) }}
 	{{ partial "accounts/chart.html" $l }}
 
 	<h3>By category</h3>

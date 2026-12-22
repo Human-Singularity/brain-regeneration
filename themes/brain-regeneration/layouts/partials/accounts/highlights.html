@@ -1,0 +1,8 @@
+{{- /* Highlights of the year, for both editions.
+     Usage: partial "accounts/highlights.html" (dict "year" 2025 "items" .Params.highlights) */ -}}
+<h2>Highlights for {{ .year }}</h2>
+<div class="ar-highlights">
+	{{- range .items }}
+	<div><h3>{{ .title }}</h3><p>{{ .text }}</p></div>
+	{{- end }}
+</div>

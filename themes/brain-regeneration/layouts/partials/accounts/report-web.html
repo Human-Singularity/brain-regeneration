@@ -39,12 +39,7 @@
 {{- with hugo.Data.research }}{{ with index . (string $l.year) }}
 <section class="ar-band ar-band--tint" id="research">
 	<div class="container">
-		<div class="ar-research">
-			<h2>The research we tracked</h2>
-			<p><strong>{{ partial "accounts/number.html" (dict "n" .papers) }}</strong>papers on {{ .subject }} published in {{ .year }}</p>
-			<p><strong>{{ partial "accounts/number.html" (dict "n" .trials) }}</strong>clinical trials on {{ .subject }} registered in {{ .year }}</p>
-		</div>
-		<p class="ar-source">Source: GregoryAi database, read on {{ (time.AsTime .pulled) | time.Format "2 January 2006" }}. Counts include {{ .year }} papers and trials that we added later.</p>
+		{{ partial "accounts/research.html" . }}
 	</div>
 </section>
 {{- end }}{{ end }}
@@ -100,7 +95,7 @@
 			<div>
 				<h3>Operational costs</h3>
 				<ul class="ar-bars">
-					{{- range partial "accounts/categories.html" . }}
+					{{- range partial "accounts/categories.html" $l }}
 					{{- $cat := . }}
 					{{- range where $s.expenses_by_category "category" .key }}
 					<li><span class="ar-bars-name">{{ $cat.label }}</span><span class="ar-bars-value">{{ partial "accounts/money.html" (dict "n" .eur) }}</span><span class="ar-bars-note">{{ $cat.what }}</span>{{ partial "accounts/share-bar.html" (dict "n" .eur "of" $s.expenses_total "class" "is-spent") }}</li>
@@ -124,22 +119,21 @@
 				</ul>
 			</div>
 		</div>
+		{{- /* Each year needs its own content/annual-reports/accounts-YYYY.md */ -}}
+		{{- with site.GetPage (printf "/annual-reports/accounts-%v" $l.year) }}
 		<div class="ar-accounts-link">
 			<p>For transparency, you can find all our invoices on the accounts page.</p>
-			<a href="{{ $p.RelPermalink }}accounts/">Open accounts page</a>
+			<a href="{{ .RelPermalink }}">Open accounts page</a>
 		</div>
+		{{- else }}{{ warnf "No accounts page for %v: add content/annual-reports/accounts-%v.md" $l.year $l.year }}
+		{{- end }}
 	</div>
 </section>
 
 {{- with $p.Params.highlights }}
 <section class="ar-band ar-band--dark" id="highlights">
 	<div class="container">
-		<h2>Highlights for {{ $l.year }}</h2>
-		<div class="ar-highlights">
-			{{- range . }}
-			<div><h3>{{ .title }}</h3><p>{{ .text }}</p></div>
-			{{- end }}
-		</div>
+		{{ partial "accounts/highlights.html" (dict "year" $l.year "items" .) }}
 	</div>
 </section>
 {{- end }}

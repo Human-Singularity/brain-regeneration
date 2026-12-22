@@ -26,9 +26,12 @@
 			<section class="ar-section" id="expenses">
 				<h2>Expenses by category</h2>
 				{{ partial "accounts/rollup-table.html" . }}
+				{{ partial "accounts/pies.html" (dict "ledger" . "only" "expenses") }}
 				{{ partial "accounts/chart.html" . }}
 			</section>
 			<section class="ar-section" id="donations">
+				<h2>Donations by donor</h2>
+				{{ partial "accounts/pies.html" (dict "ledger" . "only" "donations") }}
 				<h2>Donations by date</h2>
 				{{ partial "accounts/donations-table.html" . }}
 			</section>
