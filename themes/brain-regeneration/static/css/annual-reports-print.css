@@ -69,6 +69,12 @@ body.ar-print {
 .ar-cover-foot { font-family: 'Inter', sans-serif; font-size: 9pt; color: #1A6B6A; }
 .ar-cover-foot p { margin: 0 0 1mm; }
 
+/* Portrait beside the foreword. Its caption is a name, so it stays out of the figure count. */
+.ar-print-portrait { float: right; width: 46mm; margin: 1mm 0 5mm 8mm; }
+.ar-print-portrait img { display: block; width: 100%; height: auto; border-radius: 2mm; }
+.ar-col .ar-print-portrait figcaption { counter-increment: none; margin-top: 2mm; font: 8pt 'Inter', sans-serif; color: #6B6B6B; }
+.ar-col .ar-print-portrait figcaption::before { content: none; }
+
 /* Sections: each starts on a new page except where they fit together */
 .ar-print .ar-section { margin-bottom: 10mm; }
 .ar-print #key-figures { break-inside: avoid; } /* shares a page with a short foreword */

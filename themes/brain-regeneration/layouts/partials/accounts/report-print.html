@@ -8,6 +8,12 @@
 {{ with $p.Content }}
 <section class="ar-section ar-prose" id="foreword">
 	<h2>Foreword</h2>
+	{{- with $p.Params.portrait }}{{ with resources.Get .image }}
+	<figure class="ar-print-portrait">
+		<img src="{{ (.Fill "600x600 top q88").RelPermalink }}" alt="{{ $p.Params.portrait.alt }}">
+		<figcaption>{{ $p.Params.portrait.name }}</figcaption>
+	</figure>
+	{{- end }}{{ end }}
 	{{ . }}
 </section>
 {{ end }}
