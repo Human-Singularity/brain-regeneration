@@ -1,0 +1,10 @@
+{{- /* Donations by date. Context: the ledger. */ -}}
+{{- $l := . -}}
+<div class="ar-table-wrap"><table class="ar-table ar-table--donations">
+	<thead><tr><th scope="col">Date</th><th scope="col">Donor</th><th scope="col">Type</th><th scope="col" class="num">Amount</th></tr></thead>
+	<tbody>
+	{{- range $l.donations }}
+		<tr><td class="date">{{ .date }}</td><td>{{ .donor }}</td><td>{{ if eq .kind "monthly" }}Monthly{{ else }}One-off{{ end }}</td><td class="num">{{ partial "accounts/money.html" (dict "n" .amount) }}</td></tr>
+	{{- end }}
+	</tbody>
+</table></div>

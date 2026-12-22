@@ -1,0 +1,97 @@
+{{- /* Monthly expenses, stacked by category, as an inline SVG drawn at build time.
+     Context: the ledger (data/accounts/YYYY.yaml). Each month carries a hover title;
+     the expenses table below is the chart's table view. */ -}}
+{{- $l := . -}}
+{{- $cats := partial "accounts/categories.html" . -}}
+{{- $months := $l.summary.months -}}
+{{- $max := 0.0 -}}
+{{- range $months }}{{ if gt .expenses $max }}{{ $max = .expenses }}{{ end }}{{ end -}}
+{{- $W := 720.0 -}}{{- $H := 260.0 -}}
+{{- $padL := 52.0 -}}{{- $padR := 8.0 -}}{{- $padT := 12.0 -}}{{- $padB := 30.0 -}}
+{{- $plotW := sub (sub $W $padL) $padR -}}
+{{- $plotH := sub (sub $H $padT) $padB -}}
+{{- /* A labelled month (ledger months[].labels) puts its note above the tallest of it and
+     its two neighbours; leave room for it under the top gridline. */ -}}
+{{- $need := $max -}}
+{{- $last := sub (len $months) 1 -}}
+{{- $noteOver := dict -}}
+{{- range $i, $m := $months }}{{ with $m.labels }}
+{{- $nb := $m.expenses -}}
+{{- if gt $i 0 }}{{ $nb = math.Max $nb (index $months (sub $i 1)).expenses }}{{ end -}}
+{{- if lt $i $last }}{{ $nb = math.Max $nb (index $months (add $i 1)).expenses }}{{ end -}}
+{{- $noteOver = merge $noteOver (dict (string $i) $nb) -}}
+{{- $need = math.Max $need (mul $nb (div $plotH (sub $plotH 24.0))) -}}
+{{- end }}{{ end -}}
+{{- $top := mul (math.Ceil (div (math.Max $need 1.0) 20.0)) 20.0 -}}
+
+{{- $slot := div $plotW 12.0 -}}
+{{- $barW := 26.0 -}}
+{{- $base := add $padT $plotH -}}
+{{- $monthNames := slice "Jan" "Feb" "Mar" "Apr" "May" "Jun" "Jul" "Aug" "Sep" "Oct" "Nov" "Dec" -}}
+{{- $monthLong := slice "January" "February" "March" "April" "May" "June" "July" "August" "September" "October" "November" "December" -}}
+
+<figure class="ar-chart">
+	<ul class="ar-legend" aria-label="Expense categories">
+		{{- range $cats }}
+		{{- $key := .key -}}
+		{{- $total := 0.0 -}}
+		{{- range $l.summary.expenses_by_category }}{{ if eq .category $key }}{{ $total = .eur }}{{ end }}{{ end }}
+		<li><span class="ar-swatch" style="background: {{ .color | safeCSS }}"></span>{{ .label }} <span class="ar-legend-value">{{ partial "accounts/money.html" (dict "n" $total) }}</span></li>
+		{{- end }}
+	</ul>
+	<svg viewBox="0 0 {{ $W }} {{ $H }}" role="img" aria-labelledby="ar-chart-title-{{ $l.year }}" class="ar-chart-svg">
+		<title id="ar-chart-title-{{ $l.year }}">Expenses per month in {{ $l.year }}, in euro, by category. Total {{ partial "accounts/money.html" (dict "n" $l.summary.expenses_total) }}.</title>
+		{{- /* Grid and y axis: four steps */ -}}
+		{{- range $i := seq 0 4 }}
+		{{- $v := mul (div $top 4.0) $i -}}
+		{{- $y := sub $base (mul (div $v $top) $plotH) -}}
+		<line x1="{{ $padL }}" x2="{{ sub $W $padR }}" y1="{{ $y }}" y2="{{ $y }}" class="{{ if eq $i 0 }}ar-axis{{ else }}ar-grid{{ end }}"/>
+		<text x="{{ sub $padL 8 }}" y="{{ add $y 4 }}" class="ar-tick" text-anchor="end">€{{ $v | int }}</text>
+		{{- end }}
+
+		{{- range $i, $m := $months }}
+		{{- $x := add (add $padL (mul $slot $i)) (div (sub $slot $barW) 2) -}}
+		{{- /* Height of each segment, and the top-most filled one (it gets the rounded end) */ -}}
+		{{- $topKey := "" -}}
+		{{- range $cats }}{{ if gt (index $m .key) 0 }}{{ $topKey = .key }}{{ end }}{{ end -}}
+		{{- $y := $base -}}
+		<g class="ar-bar">
+			<title>{{ index $monthLong $i }} {{ $l.year }}: {{ partial "accounts/money.html" (dict "n" $m.expenses) }}{{ range $cats }}{{ $v := index $m .key }}{{ if gt $v 0 }} · {{ .label }} {{ partial "accounts/money.html" (dict "n" $v) }}{{ end }}{{ end }}</title>
+			<rect x="{{ sub $x 6 }}" y="{{ $padT }}" width="{{ add $barW 12 }}" height="{{ $plotH }}" class="ar-hit"/>
+			{{- range $cats }}
+			{{- $v := index $m .key -}}
+			{{- if gt $v 0 }}
+			{{- $h := mul (div $v $top) $plotH -}}
+			{{- $y = sub $y $h -}}
+			{{- if eq .key $topKey }}
+			{{- $r := math.Min 4.0 (div $h 2) -}}
+			<path d="M{{ $x }},{{ add $y $h }} L{{ $x }},{{ add $y $r }} Q{{ $x }},{{ $y }} {{ add $x $r }},{{ $y }} L{{ sub (add $x $barW) $r }},{{ $y }} Q{{ add $x $barW }},{{ $y }} {{ add $x $barW }},{{ add $y $r }} L{{ add $x $barW }},{{ add $y $h }} Z" fill="{{ .color }}"/>
+			{{- else }}
+			{{- /* 2px surface gap above every segment that has another on top */ -}}
+			<rect x="{{ $x }}" y="{{ add $y 2 }}" width="{{ $barW }}" height="{{ math.Max (sub $h 2) 0.5 }}" fill="{{ .color }}"/>
+			{{- end }}
+			{{- end }}
+			{{- end }}
+		</g>
+		<text x="{{ add $x (div $barW 2) }}" y="{{ add $base 18 }}" class="ar-tick" text-anchor="middle">{{ index $monthNames $i }}</text>
+		{{- end }}
+
+		{{- /* Notes on single charges, from rules.yaml chart_label: grey text above the
+		     neighbourhood, a thin leader down to the bar. */ -}}
+		{{- range $i, $m := $months }}{{ with $m.labels }}
+		{{- $cx := add (add $padL (mul $slot $i)) (div $slot 2) -}}
+		{{- $barTop := sub $base (mul (div $m.expenses $top) $plotH) -}}
+		{{- $ty := sub (sub $base (mul (div (index $noteOver (string $i)) $top) $plotH)) 12 -}}
+		{{- $anchor := "middle" -}}{{- $tx := $cx -}}
+		{{- if eq $i 0 }}{{ $anchor = "start" }}{{ $tx = sub $cx (div $barW 2) }}{{ end -}}
+		{{- if eq $i $last }}{{ $anchor = "end" }}{{ $tx = add $cx (div $barW 2) }}{{ end -}}
+		<g class="ar-annot" aria-hidden="true">
+			{{- if gt (sub $barTop (add $ty 4)) 6.0 }}
+			<line x1="{{ $cx }}" x2="{{ $cx }}" y1="{{ add $ty 4 }}" y2="{{ sub $barTop 3 }}" class="ar-annot-line"/>
+			{{- end }}
+			<text x="{{ $tx }}" y="{{ $ty }}" text-anchor="{{ $anchor }}" class="ar-annot-text">{{ range $k, $lab := . }}{{ if $k }}, {{ end }}{{ $lab.text }}{{ end }}</text>
+		</g>
+		{{- end }}{{ end }}
+	</svg>
+	<figcaption>Expenses per month in {{ $l.year }}, in euro, by category. Dollar invoices converted at the ECB reference rate on the invoice date. Source: invoices of the {{ $l.organisation }}.</figcaption>
+</figure>

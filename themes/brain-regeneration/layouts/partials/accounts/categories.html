@@ -1,0 +1,16 @@
+{{- /* Expense categories in stacking order, with the chart colour and a short description of each.
+     The four colours pass the dataviz palette validator (CVD-separated, >= 3:1 on white).
+     Context: the ledger. The domain description comes from the year's own invoices: the domain
+     each description starts with, then any charge named in rules.yaml (chart_label). */ -}}
+{{- $domains := slice -}}{{- $extras := slice -}}
+{{- range where .expenses "category" "domain" -}}
+{{- with .chart_label }}{{ $extras = $extras | append (printf "the %s fee" .) }}
+{{- else }}{{ $domains = $domains | append (findRE `^[a-z0-9-]+(\.[a-z]+)+` .description 1) }}{{ end -}}
+{{- end -}}
+{{- $what := delimit (slice (delimit (uniq $domains) ", " " and ") (delimit (uniq $extras) ", " " and ") | complement (slice "")) ", plus " -}}
+{{- return slice
+	(dict "key" "hosting" "label" "Hosting" "color" "#00908B" "what" "The servers behind the GregoryAi database and API")
+	(dict "key" "email" "label" "Email" "color" "#C9731C" "what" "The service that delivers newsletters and alerts")
+	(dict "key" "domain" "label" "Domain" "color" "#5574C2" "what" $what)
+	(dict "key" "fees" "label" "Payment fees" "color" "#A8467A" "what" "What Stripe charges on each transaction")
+-}}

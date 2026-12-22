@@ -1,0 +1,12 @@
+{{ define "extra-head" }}
+<link rel="stylesheet" href="{{ "css/annual-reports.css" | relURL }}">
+<link rel="stylesheet" href="{{ "css/annual-reports-web.css" | relURL }}">
+{{ end }}
+
+{{ define "main" }}
+{{- $l := partial "accounts/ledger.html" . -}}
+{{- partial "accounts/hero.html" (dict "page" . "ledger" $l) }}
+{{- if $l }}
+{{ partial "accounts/report-web.html" (dict "page" . "ledger" $l) }}
+{{- end }}
+{{ end }}

@@ -1,0 +1,50 @@
+{{- /* The records behind an annual report: costs, donations and every invoice.
+     One content file per year (content/annual-reports/accounts-YYYY.md). */ -}}
+{{ define "extra-head" }}
+<link rel="stylesheet" href="{{ "css/annual-reports.css" | relURL }}">
+<link rel="stylesheet" href="{{ "css/annual-reports-web.css" | relURL }}">
+{{ end }}
+
+{{ define "main" }}
+{{- $l := partial "accounts/ledger.html" . -}}
+<section class="ar-accounts-header">
+	<div class="container">
+		<nav class="ar-crumbs" aria-label="Breadcrumb"><a href="{{ "/annual-reports/" | relURL }}">Annual reports</a> <span aria-hidden="true">/</span> <a href="{{ printf "/annual-reports/%v/" .Params.year | relURL }}">{{ .Params.year }}</a> <span aria-hidden="true">/</span> <span aria-current="page">Accounts</span></nav>
+		<h1>{{ .Title }}</h1>
+		{{- with $l }}
+		<p>Donations of {{ partial "accounts/money.html" (dict "n" .summary.donations_total) }} and expenses of {{ partial "accounts/money.html" (dict "n" .summary.expenses_total) }}, with an invoice for every cost.</p>
+		{{- else }}
+		<p>The accounts for {{ .Params.year }} are not ready yet.</p>
+		{{- end }}
+	</div>
+</section>
+
+{{- with $l }}
+<div class="ar-page ar-web ar-band">
+	<div class="container">
+		<div class="ar-records-grid">
+			<section class="ar-section" id="expenses">
+				<h2>Expenses by category</h2>
+				{{ partial "accounts/rollup-table.html" . }}
+				{{ partial "accounts/pies.html" (dict "ledger" . "only" "expenses") }}
+				{{ partial "accounts/chart.html" . }}
+			</section>
+			<section class="ar-section" id="donations">
+				<h2>Donations by donor</h2>
+				{{ partial "accounts/pies.html" (dict "ledger" . "only" "donations") }}
+				<h2>Donations by date</h2>
+				{{ partial "accounts/donations-table.html" . }}
+			</section>
+		</div>
+		<section class="ar-section" id="invoices">
+			<h2>Every invoice</h2>
+			{{ partial "accounts/invoices-table.html" (dict "ledger" . "downloads" true) }}
+		</section>
+		<section class="ar-section ar-notes ar-prose" id="method">
+			<h2>How donations and expenses are calculated</h2>
+			{{ partial "accounts/method.html" (dict "ledger" . "downloads" true) }}
+		</section>
+	</div>
+</div>
+{{- end }}
+{{ end }}

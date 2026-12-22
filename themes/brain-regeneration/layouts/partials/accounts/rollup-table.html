@@ -1,0 +1,21 @@
+{{- /* Expenses by category. Context: the ledger. */ -}}
+{{- $l := . -}}
+{{- $s := .summary -}}
+{{- $cats := partial "accounts/categories.html" . -}}
+<div class="ar-table-wrap"><table class="ar-table ar-table--rollup">
+	<thead><tr><th scope="col">Category</th><th scope="col" class="num">In dollars</th><th scope="col" class="num">In euro</th><th scope="col" class="num">Share</th></tr></thead>
+	<tbody>
+	{{- range $cats }}
+	{{- $key := .key -}}{{- $label := .label -}}{{- $color := .color -}}
+	{{- range $s.expenses_by_category }}{{ if eq .category $key }}
+		<tr>
+			<th scope="row"><span class="ar-swatch" style="background: {{ $color | safeCSS }}"></span>{{ $label }}</th>
+			<td class="num">{{ if gt .usd 0 }}{{ partial "accounts/money.html" (dict "n" .usd "cur" "USD") }}{{ else }}—{{ end }}</td>
+			<td class="num">{{ partial "accounts/money.html" (dict "n" .eur) }}</td>
+			<td class="num">{{ if gt $s.expenses_total 0 }}{{ math.Round (mul (div .eur $s.expenses_total) 100) }}%{{ end }}</td>
+		</tr>
+	{{- end }}{{ end }}
+	{{- end }}
+	</tbody>
+	<tfoot><tr><th scope="row">Total</th><td></td><td class="num">{{ partial "accounts/money.html" (dict "n" $s.expenses_total) }}</td><td class="num">100%</td></tr></tfoot>
+</table></div>

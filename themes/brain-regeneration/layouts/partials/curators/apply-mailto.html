@@ -1,0 +1,8 @@
+{{- /*
+  apply-mailto.html — returns the mailto: link to apply as curator of a condition,
+  with the subject filled in ("Curator application: Parkinson's Disease").
+  Context: the condition section page. Spaces go out as %20, not "+", which some
+  mail clients would show literally.
+*/ -}}
+{{- $subject := replace (urlquery (printf "Curator application: %s" .Title)) "+" "%20" -}}
+{{- return printf "mailto:team@brain-regeneration.com?subject=%s" $subject -}}

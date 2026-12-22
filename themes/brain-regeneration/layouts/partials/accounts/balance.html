@@ -1,0 +1,33 @@
+{{- /* Donations and expenses as two bars on one scale, so the gap between them is the result
+     of the year. Context: the ledger. */ -}}
+{{- $s := .summary -}}
+{{- $gap := math.Abs $s.balance -}}
+{{- $gapText := partial "accounts/money.html" (dict "n" $gap) -}}
+{{- $total := partial "accounts/money.html" (dict "n" $s.donations_total) -}}
+{{- $spent := partial "accounts/money.html" (dict "n" $s.expenses_total) -}}
+{{- $given := partial "accounts/money.html" (dict "n" $s.donations_individual) -}}
+{{- $org := partial "accounts/money.html" (dict "n" $s.donations_organisation) -}}
+{{- $people := $s.donors_count -}}
+{{- if gt $s.donations_organisation 0.0 }}{{ $people = sub $people 1 }}{{ end -}}
+<div class="ar-balance">
+	<div class="ar-balance-head"><h2>Donations received</h2><span>{{ $total }}</span></div>
+	<div class="ar-balance-bar" aria-hidden="true">
+		<span style="flex-grow: {{ $s.donations_individual | safeCSS }}"></span>
+		{{- if gt $s.donations_organisation 0.0 }}<span class="is-org" style="flex-grow: {{ $s.donations_organisation | safeCSS }}"></span>{{ end }}
+		{{- if not $s.covered }}<span class="is-gap" style="flex-grow: {{ $gap | safeCSS }}"></span>{{ end }}
+	</div>
+	<ul class="ar-balance-key">
+		<li><strong>{{ $given }}</strong>{{ $people }} individual{{ if ne $people 1 }}s{{ end }}</li>
+		{{- if gt $s.donations_organisation 0.0 }}<li><strong>{{ $org }}</strong>Lisbon Collective</li>{{ end }}
+		{{- if not $s.covered }}<li><strong>{{ $gapText }}</strong>not covered</li>{{ end }}
+	</ul>
+	<div class="ar-balance-head"><h2>Expenses paid</h2><span>{{ $spent }}</span></div>
+	<div class="ar-balance-bar" aria-hidden="true">
+		<span class="is-spent" style="flex-grow: {{ $s.expenses_total | safeCSS }}"></span>
+		{{- if and $s.covered (gt $gap 0.0) }}<span class="is-gap" style="flex-grow: {{ $gap | safeCSS }}"></span>{{ end }}
+	</div>
+	<ul class="ar-balance-key">
+		<li><strong>{{ $s.invoices_count }} invoices</strong>Servers, email, domain and payment fees</li>
+		{{- if and $s.covered (gt $gap 0.0) }}<li><strong>{{ $gapText }}</strong>left for {{ add .year 1 }}</li>{{ end }}
+	</ul>
+</div>

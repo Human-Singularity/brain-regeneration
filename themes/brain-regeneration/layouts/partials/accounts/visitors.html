@@ -1,0 +1,32 @@
+{{- /* Visitors to the website. Context: the report page. Renders nothing for a year
+     without data/visitors/YYYY.yaml.
+     The table has the five figures of the 2021-2024 reports, against the year before. */ -}}
+{{- with partial "accounts/visitor-metrics.html" . }}
+{{- $rows := .rows -}}
+{{- with .data }}
+{{- $through := (time.AsTime .data_through) | time.Format "2 January" -}}
+{{- $max := 1 -}}
+{{- range .months }}{{ $max = math.Max $max .visitors }}{{ end -}}
+<section class="ar-section" id="visitors">
+	<h2>Visitors to the website</h2>
+	<p>Traffic to <strong>{{ delimit .sites ", " "</strong> and <strong>" | safeHTML }}</strong> in {{ .year }}{{ if not .complete }}, up to {{ $through }}{{ end }}, compared with {{ if not .complete }}the same period of {{ end }}{{ sub .year 1 }}{{ if ne (delimit .sites ",") (delimit .previous_sites ",") }}, when the site was {{ delimit .previous_sites ", " " and " }}{{ end }}.</p>
+	<div class="ar-table-wrap"><table class="ar-table">
+		<thead><tr><th scope="col">Metric</th><th scope="col" class="num">{{ .year }}</th><th scope="col" class="num">{{ sub .year 1 }}</th><th scope="col" class="num">Change</th></tr></thead>
+		<tbody>
+			{{- range $rows }}
+			<tr><th scope="row">{{ .label }}</th><td class="num">{{ .now }}</td><td class="num">{{ .was }}</td><td class="num">{{ .change }}</td></tr>
+			{{- end }}
+		</tbody>
+	</table></div>
+	<figure class="ar-chart">
+		<ol class="ar-months">
+			{{- range .months }}
+			{{- $day := time.AsTime (printf "%s-01" .month) }}
+			<li><span class="ar-months-value">{{ partial "accounts/number.html" (dict "n" .visitors) }}</span><span class="ar-months-bar" style="--share: {{ printf "%.1f" (mul (div (float .visitors) $max) 100) | safeCSS }}%"></span><abbr class="ar-months-label" title="{{ $day | time.Format "January" }}">{{ $day | time.Format "Jan" }}</abbr></li>
+			{{- end }}
+		</ol>
+		<figcaption>Visitors per month in {{ .year }}. Source: our own Umami analytics, read on {{ (time.AsTime .pulled) | time.Format "2 January 2006" }}.</figcaption>
+	</figure>
+	{{ partial "accounts/visitors-note.html" . }}
+</section>
+{{- end }}{{ end }}

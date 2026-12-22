@@ -1,0 +1,130 @@
+{{- /* The body of an annual report's print edition (single.print.html). The web page is report-web.html.
+     Usage: partial "accounts/report-print.html" (dict "page" . "ledger" $l) */ -}}
+{{- $p := .page -}}
+{{- $l := .ledger -}}
+{{- $s := $l.summary -}}
+{{- $through := time.AsTime $l.data_through -}}
+
+{{ with $p.Content }}
+<section class="ar-section ar-prose" id="foreword">
+	<h2>Foreword</h2>
+	{{- with $p.Params.portrait }}{{ with resources.Get .image }}
+	<figure class="ar-print-portrait">
+		<img src="{{ (.Fill "600x600 top q88").RelPermalink }}" alt="{{ $p.Params.portrait.alt }}">
+		<figcaption>{{ $p.Params.portrait.name }}</figcaption>
+	</figure>
+	{{- end }}{{ end }}
+	{{ . }}
+</section>
+{{ end }}
+
+{{- with $p.Params.highlights }}
+<section class="ar-section" id="highlights">
+	{{ partial "accounts/highlights.html" (dict "year" $l.year "items" .) }}
+</section>
+{{- end }}
+
+{{- with hugo.Data.research }}{{ with index . (string $l.year) }}
+<section class="ar-section" id="research">
+	{{ partial "accounts/research.html" . }}
+</section>
+{{- end }}{{ end }}
+
+<section class="ar-section" id="key-figures">
+	<h2>Key figures for {{ $l.year }}</h2>
+	<p class="ar-asof">{{ if $l.complete }}{{ else }}Figures to {{ $through | time.Format "2 January 2006" }}; this edition becomes final once the December invoices arrive.{{ end }}</p>
+	{{- $subscribers := false -}}
+	{{- with hugo.Data.subscribers }}{{ $subscribers = index . (string $l.year) | default false }}{{ end }}
+	<div class="ar-figures{{ if $subscribers }} ar-figures--three{{ end }}">
+		<div class="ar-figure">
+			<span class="ar-figure-value">{{ partial "accounts/money.html" (dict "n" $s.donations_total) }}</span>
+			<span class="ar-figure-label">Donations received</span>
+			<span class="ar-figure-note">{{ $s.donations_count }} payments from {{ $s.donors_count }} donor{{ if ne $s.donors_count 1 }}s{{ end }}</span>
+		</div>
+		<div class="ar-figure">
+			<span class="ar-figure-value">{{ partial "accounts/money.html" (dict "n" $s.expenses_total) }}</span>
+			<span class="ar-figure-label">Expenses</span>
+			<span class="ar-figure-note">{{ $s.invoices_count }} invoices</span>
+		</div>
+		<div class="ar-figure">
+			<span class="ar-figure-value">{{ if ge $s.balance 0 }}+{{ end }}{{ partial "accounts/money.html" (dict "n" $s.balance) }}</span>
+			<span class="ar-figure-label">{{ if $s.covered }}Surplus{{ else }}Shortfall{{ end }}</span>
+			<span class="ar-figure-note">{{ if $s.covered }}Donations covered all costs{{ else }}Costs exceeded donations{{ end }}</span>
+		</div>
+		<div class="ar-figure">
+			<span class="ar-figure-value">{{ partial "accounts/money.html" (dict "n" $s.donations_individual) }}</span>
+			<span class="ar-figure-label">From individuals</span>
+			<span class="ar-figure-note">{{ partial "accounts/money.html" (dict "n" $s.donations_organisation) }} from <a href="https://lisboncollective.com" target="_blank">Lisbon Collective</a></span>
+		</div>
+		{{- with $subscribers }}
+		<div class="ar-figure">
+			<span class="ar-figure-value">{{ partial "accounts/number.html" (dict "n" .active) }}</span>
+			<span class="ar-figure-label">Active subscribers</span>
+			<span class="ar-figure-note">On {{ (time.AsTime .as_of) | time.Format "2 January 2006" }}</span>
+		</div>
+		{{- end }}
+		{{- with partial "accounts/visitor-metrics.html" $p }}
+		{{- $d := .data -}}
+		{{- $rows := .rows -}}
+		{{- range slice (slice "visitors" "Website visitors") (slice "visits" "Website visits") (slice "views" "Page views") (slice "duration" "Visit duration") }}
+		{{- $label := index . 1 -}}
+		{{- range where $rows "key" (index . 0) }}
+		<div class="ar-figure">
+			<span class="ar-figure-value">{{ .now }}</span>
+			<span class="ar-figure-label">{{ $label }}</span>
+			<span class="ar-figure-note">{{ $by := math.Round .diff }}{{ if eq $by 0.0 }}Same as{{ else }}{{ cond (gt $by 0) "Up" "Down" }} {{ math.Abs $by }}{{ .unit }} from{{ end }} {{ if not $d.complete }}the same days of {{ end }}{{ sub $d.year 1 }}</span>
+		</div>
+		{{- end }}
+		{{- end }}
+		{{- end }}
+	</div>
+</section>
+
+{{ partial "accounts/visitors.html" $p }}
+
+{{ partial "accounts/subscribers.html" $p }}
+
+<section class="ar-section" id="expenses">
+	<h2>Operational expenses</h2>
+	<p>The observatory spent <strong>{{ partial "accounts/money.html" (dict "n" $s.expenses_total) }}</strong> in {{ $l.year }}{{ if not $l.complete }} up to {{ $through | time.Format "2 January" }}{{ end }}. All of which was meant to keep the service running: the servers behind the GregoryAi database and API, the email service that delivers newsletters and alerts, the domain, and the fees Stripe charges on each transaction.</p>
+	{{ partial "accounts/pies.html" (dict "ledger" $l) }}
+	{{ partial "accounts/chart.html" $l }}
+
+	<h3>By category</h3>
+	{{ partial "accounts/rollup-table.html" $l }}
+
+	<h3>Every invoice</h3>
+	{{ partial "accounts/invoices-table.html" (dict "ledger" $l "downloads" false) }}
+</section>
+
+<section class="ar-section" id="donations">
+	<h2>Who donated</h2>
+	<p>{{ $s.donors_count }} donor{{ if ne $s.donors_count 1 }}s{{ end }} gave {{ partial "accounts/money.html" (dict "n" $s.donations_total) }} in {{ $s.donations_count }} payments through Stripe. Lisbon Collective covered {{ partial "accounts/money.html" (dict "n" $s.donations_organisation) }}{{ if gt $s.donations_monthly 0 }}, including {{ partial "accounts/money.html" (dict "n" $s.donations_monthly) }} in monthly supporter subscriptions{{ end }}; individuals gave {{ partial "accounts/money.html" (dict "n" $s.donations_individual) }}. {{ if $s.covered }}Donations covered every cost of the year, leaving {{ partial "accounts/money.html" (dict "n" $s.balance) }} for the next.{{ else }}Donations did not cover the year's costs, leaving a shortfall of {{ partial "accounts/money.html" (dict "n" (math.Abs $s.balance)) }}.{{ end }}</p>
+
+	{{- /* One row per donor, then the full list */ -}}
+	{{- $byDonor := dict -}}
+	{{- range $l.donations -}}
+		{{- $cur := index $byDonor .donor | default (dict "n" 0 "total" 0.0 "first" .date) -}}
+		{{- $byDonor = merge $byDonor (dict .donor (dict "n" (add $cur.n 1) "total" (add $cur.total .amount) "first" $cur.first)) -}}
+	{{- end }}
+	<h3>By donor</h3>
+	<div class="ar-table-wrap"><table class="ar-table ar-table--donors">
+		<thead><tr><th scope="col">Donor</th><th scope="col" class="num">Payments</th><th scope="col" class="num">Total</th></tr></thead>
+		<tbody>
+		{{- range $name, $d := $byDonor }}
+			<tr><td>{{ $name }}</td><td class="num">{{ $d.n }}</td><td class="num">{{ partial "accounts/money.html" (dict "n" $d.total) }}</td></tr>
+		{{- end }}
+		</tbody>
+		<tfoot><tr><th scope="row">Total</th><td class="num">{{ $s.donations_count }}</td><td class="num">{{ partial "accounts/money.html" (dict "n" $s.donations_total) }}</td></tr></tfoot>
+	</table></div>
+
+	<h3>Donations by date</h3>
+	{{ partial "accounts/donations-table.html" $l }}
+</section>
+
+<section class="ar-section ar-notes" id="method">
+	<h2>How donations and expenses are calculated</h2>
+	{{ partial "accounts/method.html" (dict "ledger" $l "downloads" false) }}
+</section>
+
+{{ partial "accounts/contacts.html" $l }}

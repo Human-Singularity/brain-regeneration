@@ -1,0 +1,188 @@
+/* Annual reports (/annual-reports/): donations and expenses per year.
+   Shared by the web page and the print edition (annual-reports-print.css adds the A4 layer).
+   Everything is ar- prefixed. Tokens come from main.css; fallbacks keep the print edition,
+   which doesn't load main.css, on brand. */
+
+.ar-page,
+.ar-print {
+	--ar-teal: var(--color-primary, #1A6B6A);
+	--ar-ink: var(--color-text, #2D2D2D);
+	--ar-muted: var(--color-muted, #6B6B6B);
+	--ar-line: var(--color-border, #D9D4CA);
+	--ar-card: #FFFFFF;
+	--ar-tint: var(--color-tint, #E6F2F2);
+	--ar-head: var(--font-heading, 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif);
+}
+
+.ar-col { max-width: 880px; margin: 0 auto; }
+
+.ar-crumbs { font-family: var(--font-heading); font-size: 0.85rem; color: var(--color-muted); margin-bottom: 12px; }
+.ar-crumbs a { color: var(--color-primary); }
+.ar-lede { font-size: 1.3rem; font-weight: 300; line-height: 1.6; margin-top: 12px; font-style: italic; }
+.ar-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 24px; }
+
+.ar-section { margin-bottom: 56px; }
+.ar-section h2 { font-size: var(--fs-h2, 1.6rem); margin-bottom: 12px; }
+.ar-section h3 { font-family: var(--ar-head); font-size: 1rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ar-teal); margin: 32px 0 12px; }
+.ar-asof { font-family: var(--ar-head); font-size: 0.85rem; color: var(--ar-muted); margin: 0 0 16px; }
+
+/* Key figures */
+.ar-figures { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+.ar-figures--three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.ar-figure {
+	display: flex; flex-direction: column; gap: 4px;
+	background: var(--ar-card); border: 1px solid var(--ar-line); border-radius: var(--radius, 8px);
+	padding: 20px; border-top: 4px solid var(--ar-teal);
+}
+.ar-figure-value { font-family: var(--ar-head); font-size: 1.7rem; font-weight: 700; color: var(--ar-ink); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ar-figure-label { font-family: var(--ar-head); font-size: 0.8rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ar-teal); }
+.ar-figure-note { font-size: 0.85rem; color: var(--ar-muted); line-height: 1.4; }
+@media (max-width: 767px) { .ar-figures { grid-template-columns: repeat(2, minmax(0, 1fr)); } .ar-figure-value { font-size: 1.35rem; } }
+@media screen and (max-width: 767px) { .ar-figures--three > :last-child { grid-column: 1 / -1; } } /* two columns, odd number of cards */
+
+.ar-prose { max-width: 720px; }
+/* Links in the report; footnote markers keep the plain style */
+.ar-section a:not(.footnote-ref, .footnote-backref) {
+	color: var(--ar-teal); font-weight: 600;
+	text-decoration: underline; text-decoration-color: var(--color-accent, #E8913A);
+	text-decoration-thickness: 1.5px; text-underline-offset: 3px;
+}
+.ar-section a:not(.footnote-ref, .footnote-backref):hover { text-decoration-thickness: 3px; }
+.ar-section .ar-table a:not(.footnote-ref, .footnote-backref) { font-weight: 500; } /* one on every row */
+.ar-section a:focus-visible { outline: 2px solid var(--color-accent, #E8913A); outline-offset: 2px; }
+/* Stronger in the foreword, where they sit in running text */
+.ar-prose a:not(.footnote-ref, .footnote-backref) {
+	text-decoration-thickness: 2px; text-underline-offset: 4px;
+	background: var(--ar-tint); padding: 1px 2px; margin: 0 -2px; border-radius: 3px;
+	-webkit-box-decoration-break: clone; box-decoration-break: clone;
+}
+
+/* Contacts */
+.ar-contacts { margin: 0; }
+.ar-contacts div { display: grid; grid-template-columns: 8em minmax(0, 1fr); gap: 12px; padding: 10px 0; border-top: 1px solid var(--ar-line); }
+.ar-contacts dt { font-family: var(--ar-head); font-size: 0.85rem; font-weight: 600; color: var(--ar-muted); }
+.ar-contacts dd { margin: 0; overflow-wrap: anywhere; }
+@media (max-width: 480px) { .ar-contacts div { grid-template-columns: 1fr; gap: 2px; } }
+
+/* Chart */
+.ar-chart { background: var(--ar-card); border: 1px solid var(--ar-line); border-radius: var(--radius, 8px); padding: 20px 20px 12px; margin: 24px 0; }
+.ar-chart-svg { display: block; width: 100%; height: auto; }
+.ar-legend { display: flex; flex-wrap: wrap; gap: 8px 24px; list-style: none; padding: 0; margin: 0 0 12px; font-family: var(--ar-head); font-size: 0.85rem; color: var(--ar-ink); }
+.ar-legend li { display: flex; align-items: center; gap: 8px; }
+.ar-legend-value { color: var(--ar-muted); font-variant-numeric: tabular-nums; }
+.ar-swatch { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 8px; vertical-align: -1px; }
+.ar-legend .ar-swatch { margin-right: 0; }
+.ar-grid { stroke: #ECE8E0; stroke-width: 1; }
+.ar-axis { stroke: #B8B2A7; stroke-width: 1; }
+.ar-tick { font-family: var(--ar-head); font-size: 11px; fill: var(--ar-muted); }
+.ar-hit { fill: transparent; }
+.ar-annot-text { font-family: var(--ar-head); font-size: 11px; font-weight: 500; fill: #3A3A3A; }
+.ar-annot-line { stroke: #8A8A8A; stroke-width: 1; }
+.ar-bar:hover .ar-hit { fill: rgba(26, 107, 106, 0.06); }
+/* Money in / money out pies */
+.ar-pies { background: var(--ar-card); border: 1px solid var(--ar-line); border-radius: var(--radius, 8px); padding: 20px 20px 12px; margin: 24px 0; }
+.ar-pies-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 40px; }
+.ar-pie-title { font-family: var(--ar-head); font-weight: 700; font-size: 1rem; color: var(--ar-ink); margin: 0; display: flex; justify-content: space-between; gap: 12px; }
+.ar-pie-total { font-variant-numeric: tabular-nums; }
+.ar-pie-note { font-family: var(--ar-head); font-size: 0.8rem; color: var(--ar-muted); margin: 2px 0 12px; }
+.ar-pie-svg { display: block; width: 100%; max-width: 180px; height: auto; margin: 0 auto 14px; }
+.ar-pie-svg path, .ar-pie-svg circle { stroke: var(--ar-card); stroke-width: 2; stroke-linejoin: round; }
+.ar-slice:hover path, .ar-slice:hover circle { opacity: 0.85; }
+.ar-pie-legend { list-style: none; padding: 0; margin: 0; font-family: var(--ar-head); font-size: 0.85rem; color: var(--ar-ink); }
+.ar-pie-legend li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto 3.2em; align-items: center; gap: 0 8px; padding: 3px 0; border-top: 1px solid var(--ar-line); }
+.ar-pie-legend li:first-child { border-top: 0; }
+.ar-pie-legend .ar-swatch { margin-right: 0; }
+.ar-pie-label { overflow-wrap: anywhere; }
+.ar-pie-value, .ar-pie-share { font-variant-numeric: tabular-nums; text-align: right; }
+.ar-pie-share { color: var(--ar-muted); }
+.ar-pies figcaption { font-family: var(--ar-head); font-size: 0.78rem; color: var(--ar-muted); margin-top: 12px; line-height: 1.5; }
+/* A single pie: legend beside it instead of below */
+@media (min-width: 601px) {
+	.ar-pies--one .ar-pie { display: grid; grid-template-columns: 180px minmax(0, 1fr); gap: 0 40px; align-items: center; }
+	.ar-pies--one .ar-pie-title, .ar-pies--one .ar-pie-note { grid-column: 1 / -1; }
+	.ar-pies--one .ar-pie-svg { margin: 0; }
+}
+.ar-pies-row--one { grid-template-columns: minmax(0, 1fr); }
+@media (max-width: 600px) { .ar-pies-row { grid-template-columns: 1fr; } }
+.ar-chart figcaption { font-family: var(--ar-head); font-size: 0.78rem; color: var(--ar-muted); margin-top: 8px; line-height: 1.5; }
+
+/* Figures number themselves, in page order */
+.ar-col { counter-reset: ar-fig; }
+.ar-col figcaption { counter-increment: ar-fig; }
+.ar-col figcaption::before { content: "Fig. " counter(ar-fig) ". "; }
+
+/* Visitors per month: a column per month, value above, name below; on phones a row per month */
+.ar-months { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); height: 220px; list-style: none; padding: 0; margin: 0; font-family: var(--ar-head); text-align: center; }
+.ar-months li { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; min-width: 0; height: 220px; }
+.ar-months-value { grid-row: 1; font-size: 0.78rem; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--ar-ink); }
+.ar-months-bar { grid-row: 2; align-self: end; height: var(--share); margin: 0 8%; background: var(--ar-teal); border-radius: 4px 4px 0 0; }
+.ar-months-label { grid-row: 3; font-size: 0.75rem; color: var(--ar-muted); text-decoration: none; border-top: 1px solid #B8B2A7; padding-top: 6px; }
+.ar-visitors-note { font-size: 0.95em; color: var(--ar-muted); }
+@media screen and (max-width: 600px) {
+	.ar-months { display: block; height: auto; }
+	.ar-months li { grid-template: auto / 2.4rem minmax(0, 1fr) 3rem; align-items: center; height: 26px; }
+	.ar-months-label { grid-area: 1 / 1; text-align: left; border: 0; padding: 0; }
+	.ar-months-bar { grid-area: 1 / 2; align-self: center; width: var(--share); height: 16px; margin: 0; border-radius: 0 4px 4px 0; }
+	.ar-months-value { grid-area: 1 / 3; text-align: right; }
+}
+
+/* Tables */
+.ar-table { width: 100%; border-collapse: collapse; font-family: var(--ar-head); font-size: 0.88rem; background: var(--ar-card); border: 1px solid var(--ar-line); border-radius: var(--radius, 8px); overflow: hidden; }
+.ar-table th, .ar-table td { padding: 9px 12px; text-align: left; border-bottom: 1px solid #EFEBE4; vertical-align: top; }
+.ar-table thead th { font-size: 0.75rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: var(--ar-muted); background: #FAF8F4; }
+.ar-table tbody th { font-weight: 500; }
+.ar-table tfoot th, .ar-table tfoot td { font-weight: 700; border-bottom: 0; border-top: 2px solid var(--ar-line); }
+.ar-table .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ar-table .date { white-space: nowrap; font-variant-numeric: tabular-nums; color: var(--ar-muted); }
+.ar-table .file { white-space: nowrap; }
+.ar-table-wrap { overflow-x: auto; }
+/* Invoices on a phone: one stacked block each, so the download stays in view */
+@media screen and (max-width: 600px) {
+	.ar-table--expenses, .ar-table--expenses tbody { display: block; }
+	.ar-table--expenses thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+	.ar-table--expenses tr { display: grid; grid-template: "supplier eur file" "what what what" "date invoiced invoiced" / 1fr auto auto; gap: 2px 14px; padding: 12px; border-bottom: 1px solid #EFEBE4; }
+	.ar-table--expenses td { padding: 0; border: 0; }
+	.ar-table--expenses td:nth-child(1) { grid-area: date; }
+	.ar-table--expenses td:nth-child(2) { grid-area: supplier; font-weight: 600; }
+	.ar-table--expenses td:nth-child(3) { grid-area: what; }
+	.ar-table--expenses td:nth-child(4) { grid-area: invoiced; color: var(--ar-muted); }
+	.ar-table--expenses td:nth-child(5) { grid-area: eur; font-weight: 600; }
+	.ar-table--expenses td:nth-child(6) { grid-area: file; }
+	.ar-table--expenses .file a { display: inline-block; padding: 8px; margin: -8px; }
+}
+
+.ar-details { margin-top: 24px; }
+.ar-details summary { cursor: pointer; font-family: var(--ar-head); font-weight: 600; color: var(--ar-teal); margin-bottom: 12px; }
+
+/* Notes */
+.ar-notes ul { padding-left: 1.2em; }
+.ar-notes li { margin-bottom: 6px; }
+.ar-gaps { background: #FFF6EC; border: 1px solid #F1D3AE; border-radius: var(--radius, 8px); padding: 16px 20px; margin-top: 20px; font-size: 0.95rem; }
+.ar-gaps p { margin: 0 0 8px; }
+.ar-gaps ul { margin: 0; columns: 2; }
+.ar-disclaimer { font-size: 0.9rem; font-style: italic; color: var(--ar-muted); margin-top: 20px; }
+
+/* List of editions */
+.ar-editions { list-style: none; padding: 0; margin: 0; display: grid; gap: 16px; }
+.ar-edition { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 8px 24px; background: var(--ar-card); border: 1px solid var(--ar-line); border-radius: var(--radius, 8px); padding: 24px; }
+.ar-edition-link { display: flex; align-items: baseline; gap: 16px; text-decoration: none; color: var(--ar-ink); }
+.ar-edition-link:hover .ar-edition-title { color: var(--ar-teal); text-decoration: underline; }
+.ar-edition-year { font-family: var(--ar-head); font-size: 2rem; font-weight: 700; color: var(--ar-teal); }
+.ar-edition-title { font-family: var(--ar-head); font-weight: 600; font-size: 1.05rem; }
+.ar-edition-figures { display: flex; flex-wrap: wrap; gap: 8px 32px; margin: 0; grid-column: 1; font-family: var(--ar-head); }
+.ar-edition-figures dt { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ar-muted); }
+.ar-edition-figures dd { margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; }
+.ar-edition .ar-asof { grid-column: 1; margin: 0; }
+.ar-edition-pdf { grid-column: 2; grid-row: 1 / span 2; font-family: var(--ar-head); font-weight: 600; color: var(--ar-teal); }
+.ar-earlier { margin-top: 56px; }
+.ar-earlier h2 { margin-bottom: 8px; }
+.ar-earlier > p { margin-bottom: 24px; }
+.ar-edition--earlier { grid-template-columns: 120px 1fr; align-items: start; gap: 24px; }
+.ar-edition-cover { display: block; width: 100%; height: auto; border-radius: 4px; border: 1px solid var(--ar-line); }
+.ar-edition-body h3 { font-family: var(--ar-head); font-size: 1.05rem; font-weight: 600; margin: 0 0 4px; }
+.ar-edition-body p { margin: 0 0 12px; }
+.ar-edition-body .ar-edition-figures { margin-bottom: 12px; }
+.ar-edition-body .ar-asof { margin: 0 0 4px; }
+@media (max-width: 480px) {
+	.ar-edition--earlier { grid-template-columns: 72px 1fr; gap: 16px; padding: 16px; }
+}

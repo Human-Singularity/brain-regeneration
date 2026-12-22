@@ -33,3 +33,6 @@ communication/PROTOTYPE-*.html
 communication/*
 # Press kit (hosted on R2, see `make press-kit`)
 press-kit/
+
+# Annual report inputs: Stripe exports and Paperless snapshots hold donor emails and invoice detail
+/reports/inputs/

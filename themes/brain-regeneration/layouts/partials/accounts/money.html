@@ -1,0 +1,8 @@
+{{- /* Format an amount the house way: €1 234,56 (space thousands, comma decimals).
+     Usage: partial "accounts/money.html" (dict "n" 12.5 "cur" "USD") */ -}}
+{{- $n := float .n -}}
+{{- $sym := cond (eq (.cur | default "EUR") "USD") "$" "€" -}}
+{{- $s := partial "accounts/number.html" (dict "n" (math.Abs $n) "decimals" 2) -}}
+{{- $out := printf "%s%s" $sym $s -}}
+{{- if lt $n 0 }}{{ $out = printf "−%s" $out }}{{ end -}}
+{{- return $out -}}

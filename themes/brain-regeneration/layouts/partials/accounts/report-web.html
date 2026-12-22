@@ -1,0 +1,150 @@
+{{- /* The web edition of an annual report, below the hero. The PDF edition is report-print.html.
+     Everything numeric comes from data/; the page's front matter holds the year's own words:
+     portrait, visitors_note and highlights.
+     Usage: partial "accounts/report-web.html" (dict "page" . "ledger" $l) */ -}}
+{{- $p := .page -}}
+{{- $l := .ledger -}}
+{{- $s := $l.summary -}}
+<div class="ar-page ar-web">
+
+{{- with $p.Content }}
+<section class="ar-band ar-foreword" id="foreword">
+	<div class="container ar-foreword-grid">
+		<div>
+			<h2>Foreword</h2>
+			{{- with $p.Params.portrait }}{{ with resources.Get .image }}
+			{{- $one := .Fill "300x375 webp q80" }}{{ $two := .Fill "600x750 webp q80" }}
+			<figure class="ar-portrait">
+				<img src="{{ $one.RelPermalink }}" srcset="{{ $one.RelPermalink }} 1x, {{ $two.RelPermalink }} 2x" width="300" height="375" alt="{{ $p.Params.portrait.alt }}" loading="lazy" decoding="async">
+				<figcaption>{{ $p.Params.portrait.name }}</figcaption>
+			</figure>
+			{{- end }}{{ end }}
+		</div>
+		<div class="ar-prose ar-section">
+			{{- /* <!--more--> in the Markdown is where "Keep reading" cuts the foreword */ -}}
+			{{- if strings.Contains $p.RawContent "<!--more-->" }}
+			<div class="ar-foreword-open">{{ $p.Summary }}</div>
+			<details class="ar-toggle">
+				<summary><span class="when-closed">Keep reading</span><span class="when-open">Show less</span></summary>
+				{{ $p.ContentWithoutSummary }}
+			</details>
+			{{- else }}
+			<div class="ar-foreword-open">{{ . }}</div>
+			{{- end }}
+		</div>
+	</div>
+</section>
+{{- end }}
+
+{{- with hugo.Data.research }}{{ with index . (string $l.year) }}
+<section class="ar-band ar-band--tint" id="research">
+	<div class="container">
+		{{ partial "accounts/research.html" . }}
+	</div>
+</section>
+{{- end }}{{ end }}
+
+{{- with partial "accounts/visitor-metrics.html" $p }}
+{{- $rows := .rows -}}
+{{- with .data }}
+{{- $max := 1 }}{{ $sum := 0 -}}
+{{- range .months }}{{ $max = math.Max $max .visitors }}{{ $sum = add $sum .visitors }}{{ end -}}
+{{- $sites := .sites }}{{ $complete := .complete -}}
+{{- $mean := div (float $sum) (math.Max 1 (len .months)) -}}
+<section class="ar-band" id="visitors">
+	<div class="container">
+		<h2>Visitors to the website</h2>
+		{{- range where $rows "key" "visitors" }}
+		<p class="ar-intro"><strong>{{ delimit $sites " and " }}</strong> had {{ .now }} visitors in {{ $l.year }}{{ if not $complete }} so far{{ end }}, {{ if ge .diff 0 }}up{{ else }}down{{ end }} {{ math.Abs (math.Round .diff) }}% from {{ if not $complete }}the same period of {{ end }}{{ sub $l.year 1 }}.{{ with $p.Params.visitors_note }} {{ . }}{{ end }}</p>
+		{{- end }}
+		<div class="ar-visitors-grid">
+			<figure class="ar-chart">
+				<ol class="ar-months">
+					{{- range .months }}
+					{{- $day := time.AsTime (printf "%s-01" .month) }}
+					<li{{ if lt .visitors $mean }} class="is-low"{{ end }}><span class="ar-months-value">{{ partial "accounts/number.html" (dict "n" .visitors) }}</span><span class="ar-months-bar" style="--share: {{ printf "%.1f" (mul (div (float .visitors) $max) 100) | safeCSS }}%"></span><abbr class="ar-months-label" title="{{ $day | time.Format "January" }}">{{ $day | time.Format "Jan" }}</abbr></li>
+					{{- end }}
+				</ol>
+				<figcaption>Visitors per month in {{ .year }}. Source: our own Umami analytics, read on {{ (time.AsTime .pulled) | time.Format "2 January 2006" }}.</figcaption>
+			</figure>
+			<dl class="ar-deltas">
+				{{- range slice (slice "visits" "visits") (slice "views" "page views") (slice "duration" "visit duration") (slice "bounce" "bounce rate") }}
+				{{- $label := index . 1 }}
+				{{- range where $rows "key" (index . 0) }}
+				<div><dt>{{ $label }}, from {{ .was }}</dt><dd>{{ .now }}</dd><dd class="ar-delta">{{ .change }}</dd></div>
+				{{- end }}
+				{{- end }}
+			</dl>
+		</div>
+		<details class="ar-toggle">
+			<summary>How we counted visitors</summary>
+			{{ partial "accounts/visitors-note.html" . }}
+		</details>
+	</div>
+</section>
+{{- end }}{{ end }}
+
+{{- with partial "accounts/subscribers.html" $p | strings.TrimSpace }}
+<div class="ar-band"><div class="container">{{ . | safeHTML }}</div></div>
+{{- end }}
+
+<section class="ar-band ar-band--white" id="accounts">
+	<div class="container">
+		<h2>Donations and expenses</h2>
+		<div class="ar-money-grid">
+			<div>
+				<h3>Operational costs</h3>
+				<ul class="ar-bars">
+					{{- range partial "accounts/categories.html" $l }}
+					{{- $cat := . }}
+					{{- range where $s.expenses_by_category "category" .key }}
+					<li><span class="ar-bars-name">{{ $cat.label }}</span><span class="ar-bars-value">{{ partial "accounts/money.html" (dict "n" .eur) }}</span><span class="ar-bars-note">{{ $cat.what }}</span>{{ partial "accounts/share-bar.html" (dict "n" .eur "of" $s.expenses_total "class" "is-spent") }}</li>
+					{{- end }}
+					{{- end }}
+				</ul>
+			</div>
+			<div>
+				<h3>Who donated</h3>
+				{{- $payments := dict -}}
+				{{- $orgs := dict -}}
+				{{- range $l.donations -}}
+				{{- $payments = merge $payments (dict .donor (add (index $payments .donor | default 0) 1)) -}}
+				{{- if .organisation }}{{ $orgs = merge $orgs (dict .donor true) }}{{ end -}}
+				{{- end }}
+				<ul class="ar-bars">
+					{{- range $s.donors_top }}
+					{{- $n := index $payments .label }}
+					<li><span class="ar-bars-name">{{ .label }}{{ with $n }} <small>{{ . }} payment{{ if ne . 1 }}s{{ end }}</small>{{ end }}</span><span class="ar-bars-value">{{ partial "accounts/money.html" (dict "n" .eur) }}</span>{{ partial "accounts/share-bar.html" (dict "n" .eur "of" $s.donations_total "class" (cond (index $orgs .label | default false) "is-org" "")) }}</li>
+					{{- end }}
+				</ul>
+			</div>
+		</div>
+		{{- /* Each year needs its own content/annual-reports/accounts-YYYY.md */ -}}
+		{{- with site.GetPage (printf "/annual-reports/accounts-%v" $l.year) }}
+		<div class="ar-accounts-link">
+			<p>For transparency, you can find all our invoices on the accounts page.</p>
+			<a href="{{ .RelPermalink }}">Open accounts page</a>
+		</div>
+		{{- else }}{{ warnf "No accounts page for %v: add content/annual-reports/accounts-%v.md" $l.year $l.year }}
+		{{- end }}
+	</div>
+</section>
+
+{{- with $p.Params.highlights }}
+<section class="ar-band ar-band--dark" id="highlights">
+	<div class="container">
+		{{ partial "accounts/highlights.html" (dict "year" $l.year "items" .) }}
+	</div>
+</section>
+{{- end }}
+
+<section class="ar-band" id="contacts">
+	<div class="container ar-money-grid">
+		<div>
+			<h2>Work with us</h2>
+			<p class="ar-intro">We want to partner with researchers and patient associations. Questions about this report, or want to help? We would love to hear from you.</p>
+		</div>
+		<div class="ar-section">{{ partial "accounts/contacts-list.html" $l }}</div>
+	</div>
+</section>
+</div>

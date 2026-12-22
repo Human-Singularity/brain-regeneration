@@ -1,0 +1,38 @@
+# Annual reports from before Brain-Regeneration, when the project was Gregory MS.
+# Listed on /annual-reports/ below the current editions (layouts/annual-reports/list.html).
+# Figures are the ones printed in each report. PDFs are in static/reports/, covers in
+# assets/images/annual-reports/.
+#   donations  leave out when the report lists none
+#   note       a remark shown under the figures
+- year: 2024
+  title: Gregory MS annual review of 2024
+  summary: A more flexible system and a move towards brain regeneration research.
+  pages: 15
+  donations: 538.00
+  expenses: 459.17
+  note: Includes two charges from January 2025, for email and payment fees (about €15), that are also counted in the 2025 accounts.
+  pdf: /reports/gregory-ms-annual-review-2024.pdf
+  cover: images/annual-reports/gregory-ms-2024.jpg
+- year: 2023
+  title: Gregory MS annual review of 2023
+  summary: First partnerships and a more professional handling of the project.
+  pages: 22
+  donations: 19.00
+  expenses: 334.25
+  pdf: /reports/gregory-ms-annual-review-2023.pdf
+  cover: images/annual-reports/gregory-ms-2023.jpg
+- year: 2022
+  title: Gregory MS annual review of 2022
+  summary: Better software and community engagement.
+  pages: 17
+  donations: 381.00
+  expenses: 312.57
+  pdf: /reports/gregory-ms-annual-review-2022.pdf
+  cover: images/annual-reports/gregory-ms-2022.jpg
+- year: 2021
+  title: Gregory MS annual review of 2021
+  summary: First steps of Gregory MS and what we learned.
+  pages: 51
+  expenses: 326.76
+  pdf: /reports/gregory-ms-annual-review-2021.pdf
+  cover: images/annual-reports/gregory-ms-2021.jpg
