@@ -1,0 +1,36 @@
+/* Contact page (/contact/). Tokens come from main.css. */
+.contact-header { background: #194E4C; color: #FFFFFF; padding: 72px 0; }
+.contact-header-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 40px 64px; align-items: center; }
+.contact-header h1 { color: #FFFFFF; font-size: 3.2rem; line-height: 1.1; letter-spacing: -0.02em; margin-bottom: 20px; }
+.contact-header p { font-size: 21px; line-height: 1.5; max-width: 27em; margin: 0; }
+
+.contact-panel { background: #FFFFFF; color: var(--color-text); border-radius: var(--radius); padding: 12px 32px; font-family: var(--font-heading); }
+.contact-panel > div { padding: 24px 0; }
+.contact-panel > div + div { border-top: 1px solid var(--color-border); }
+.contact-panel h2 { font-size: 16px; color: var(--color-text); margin: 0 0 4px; }
+.contact-panel a { display: inline-block; padding: 6px 0; font-size: 26px; font-weight: 700; line-height: 1.3; letter-spacing: -0.01em; color: var(--color-primary); text-decoration: none; }
+.contact-panel a:hover { text-decoration: underline; text-underline-offset: 4px; }
+.contact-header .contact-panel p { font-size: 15px; color: #555555; margin-top: 2px; }
+
+.contact-reasons-title { font-size: 2rem; letter-spacing: -0.01em; margin-bottom: 32px; }
+.contact-reasons { list-style: none; margin: 0; padding: 0; border-bottom: 1px solid var(--color-border); }
+.contact-reasons li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr) 230px; gap: 8px 48px; align-items: baseline; padding: 28px 0; border-top: 1px solid var(--color-border); }
+.contact-reasons h3 { font-size: 20px; margin: 0; }
+.contact-reasons p { margin: 0; }
+.contact-reasons a { padding: 10px 0; font-family: var(--font-heading); font-size: 16px; font-weight: 600; color: var(--color-primary); text-decoration: underline; text-underline-offset: 4px; }
+
+@media (max-width: 991px) {
+	.contact-header-grid { grid-template-columns: minmax(0, 1fr); }
+	.contact-reasons li { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); }
+	.contact-reasons a { grid-column: 2; }
+}
+@media (max-width: 767px) {
+	.contact-header { padding: 48px 0; }
+	.contact-header h1 { font-size: 2.2rem; }
+	.contact-header p { font-size: 19px; }
+	.contact-panel { padding: 4px 20px; }
+	.contact-panel a { font-size: clamp(17px, 5.4vw, 24px); }
+	.contact-reasons-title { font-size: 1.6rem; margin-bottom: 24px; }
+	.contact-reasons li { grid-template-columns: minmax(0, 1fr); padding: 24px 0 14px; }
+	.contact-reasons a { grid-column: 1; }
+}

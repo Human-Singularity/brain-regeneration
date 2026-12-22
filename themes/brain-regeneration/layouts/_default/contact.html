@@ -1,0 +1,50 @@
+{{ define "extra-head" }}
+<link rel="stylesheet" href="{{ "css/contact.css" | relURL }}">
+{{ end }}
+
+{{ define "main" }}
+{{- $contacts := dict -}}
+{{- with site.GetPage "/press" }}{{ with .Params.contacts }}{{ $contacts = . }}{{ end }}{{ end -}}
+{{- $email := $contacts.email | default "team@brain-regeneration.com" -}}
+<section class="contact-header">
+	<div class="container contact-header-grid">
+		<div>
+			<h1>{{ .Title }}</h1>
+			{{ with .Params.intro }}<p>{{ . }}</p>{{ end }}
+		</div>
+		<div class="contact-panel">
+			<div>
+				<h2>Email</h2>
+				<a href="mailto:{{ $email }}" data-umami-event="Contact: Email">{{ $email }}</a>
+				<p>The best way to reach us.</p>
+			</div>
+			{{- with $contacts.phone }}
+			<div>
+				<h2>Phone</h2>
+				<a href="tel:{{ replaceRE `[^+0-9]` "" . }}" data-umami-event="Contact: Phone">{{ . }}</a>
+			</div>
+			{{- end }}
+		</div>
+	</div>
+</section>
+
+{{- with .Params.reasons }}
+<section class="section bg-sand">
+	<div class="container">
+		<h2 class="contact-reasons-title">How can we help?</h2>
+		<ul class="contact-reasons">
+			{{- range . }}
+			{{- /* urlquery writes spaces as "+", which mail apps show as typed */ -}}
+			{{- $href := printf "mailto:%s?subject=%s" $email (replace (urlquery .subject) "+" "%20") -}}
+			{{- with .url }}{{ $href = . | relURL }}{{ end }}
+			<li>
+				<h3>{{ .title }}</h3>
+				<p>{{ .text }}</p>
+				<a href="{{ $href | safeURL }}" data-umami-event="Contact: Reason" data-umami-event-reason="{{ .title }}">{{ .link }}</a>
+			</li>
+			{{- end }}
+		</ul>
+	</div>
+</section>
+{{- end }}
+{{ end }}
