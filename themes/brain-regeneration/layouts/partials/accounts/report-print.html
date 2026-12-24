@@ -86,7 +86,7 @@
 
 <section class="ar-section" id="expenses">
 	<h2>Operational expenses</h2>
-	<p>The observatory spent <strong>{{ partial "accounts/money.html" (dict "n" $s.expenses_total) }}</strong> in {{ $l.year }}{{ if not $l.complete }} up to {{ $through | time.Format "2 January" }}{{ end }}. All of which was meant to keep the service running: the servers behind the GregoryAi database and API, the email service that delivers newsletters and alerts, the domain, and the fees Stripe charges on each transaction.</p>
+	<p>{{ (partial "accounts/project.html" $l.year).subject }} spent <strong>{{ partial "accounts/money.html" (dict "n" $s.expenses_total) }}</strong> in {{ $l.year }}{{ if not $l.complete }} up to {{ $through | time.Format "2 January" }}{{ end }}. All of which was meant to keep the service running: the servers behind the GregoryAi database and API, the email service that delivers newsletters and alerts, the domain, and the fees Stripe charges on each transaction.</p>
 	{{ partial "accounts/pies.html" (dict "ledger" $l) }}
 	{{ partial "accounts/chart.html" $l }}
 

@@ -376,8 +376,8 @@ annual-report-pdf: ## Print /annual-reports/YEAR/print.html to static/reports/ (
 	@test -f $(REPORT_TMP)/annual-reports/$(YEAR)/print.html || { echo "No annual report page for $(YEAR)"; rm -rf $(REPORT_TMP); exit 1; }
 	@mkdir -p static/reports
 	@python3 -m http.server $(REPORT_PORT) --bind 127.0.0.1 -d $(REPORT_TMP) >/dev/null 2>&1 & echo $$! > $(REPORT_TMP).pid; sleep 1
+	@pdf=static$$(sed -n 's|.*name="report-pdf" content="\([^"]*\)".*|\1|p' $(REPORT_TMP)/annual-reports/$(YEAR)/print.html); \
 	"$(CHROME)" --headless=new --disable-gpu --no-pdf-header-footer --run-all-compositor-stages-before-draw \
-		--virtual-time-budget=10000 --print-to-pdf=static/reports/brain-regeneration-annual-review-$(YEAR).pdf \
+		--virtual-time-budget=10000 --print-to-pdf="$$pdf" \
 		http://127.0.0.1:$(REPORT_PORT)/annual-reports/$(YEAR)/print.html 2>/dev/null; \
-		status=$$?; kill `cat $(REPORT_TMP).pid`; rm -rf $(REPORT_TMP) $(REPORT_TMP).pid; exit $$status
-	@ls -lh static/reports/brain-regeneration-annual-review-$(YEAR).pdf | awk '{print "Wrote " $$NF " (" $$5 ")"}'
+		status=$$?; ls -lh "$$pdf" | awk '{print "Wrote " $$NF " (" $$5 ")"}'; kill `cat $(REPORT_TMP).pid`; rm -rf $(REPORT_TMP) $(REPORT_TMP).pid; exit $$status

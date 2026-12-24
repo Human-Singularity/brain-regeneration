@@ -21,6 +21,9 @@
 /media/  /press/  301
 /media/*  /press/  301
 
+# The 2025 annual report was first published under the project's new name
+/reports/brain-regeneration-annual-review-2025.pdf  /reports/gregory-ms-annual-review-2025.pdf  301
+
 # Serve the research group shell for any /labs/{id}/ path so that the client-side JS
 # can read the id and fetch from the API. (The directory at /labs/ is its own page,
 # so this uses a placeholder rather than a splat, which would also match /labs/.)

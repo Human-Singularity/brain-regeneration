@@ -1,7 +1,8 @@
-{{- /* Top of an annual report: title, one-sentence result, PDF, and donations against expenses
+{{- /* Top of an annual report: title, one sentence (the result, or the note on the project's old name), PDF, and donations against expenses
      drawn to the same scale. Usage: partial "accounts/hero.html" (dict "page" . "ledger" $l) */ -}}
 {{- $p := .page -}}
 {{- $l := .ledger -}}
+{{- $project := partial "accounts/project.html" $p.Params.year -}}
 {{- $img := "" -}}
 {{- with site.Home.Params.hero_image }}{{ $img = resources.Get . }}{{ end -}}
 <section class="hero ar-hero{{ if $img }} has-bg{{ end }}">
@@ -13,13 +14,15 @@
 		<div>
 			<nav class="ar-crumbs" aria-label="Breadcrumb"><a href="{{ "/annual-reports/" | relURL }}">Annual reports</a> <span aria-hidden="true">/</span> <span aria-current="page">{{ $p.Params.year }}</span></nav>
 			<h1>{{ $p.Title }}</h1>
-			{{- with $l }}
+			{{- if $project.note }}
+			<p class="ar-hero-lead">{{ $project.note }}</p>
+			{{- else if $l }}{{ with $l }}
 			{{- $s := .summary -}}
 			{{- $words := slice "no" "one" "two" "three" "four" "five" "six" "seven" "eight" "nine" "ten" -}}
 			{{- $donors := string $s.donors_count -}}
 			{{- if le $s.donors_count 10 }}{{ $donors = index $words $s.donors_count }}{{ end }}
 			<p class="ar-hero-lead">The observatory {{ if .complete }}cost{{ else }}has cost{{ end }} {{ partial "accounts/money.html" (dict "n" $s.expenses_total) }} to run{{ if not .complete }} so far{{ end }}, and {{ $donors }} donor{{ if ne $s.donors_count 1 }}s{{ end }} covered {{ if $s.covered }}all{{ else }}{{ math.Round (mul (div $s.donations_total $s.expenses_total) 100) }}%{{ end }} of it. You can open every invoice behind that figure.</p>
-			{{- else }}
+			{{- end }}{{ else }}
 			<p class="ar-hero-lead">The accounts for {{ $p.Params.year }} are not ready yet.</p>
 			{{- end }}
 			{{- with partial "accounts/pdf.html" $p }}

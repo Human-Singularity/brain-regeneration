@@ -100,7 +100,7 @@ functions/            Cloudflare Pages Functions — server-side head injection 
 - **Web page:** `layouts/annual-reports/single.html` → `partials/accounts/hero.html` and `report-web.html`, styled by `annual-reports-web.css`.
 - **Accounts page** (`/annual-reports/YYYY/accounts/`): `layouts/annual-reports/accounts.html`, one content file per year (`content/annual-reports/accounts-YYYY.md`).
 - **PDF edition:** `single.print.html` → `partials/accounts/report-print.html`. It has its own body, so web changes don't reach it. It shares the foreword, portrait, highlights, research counts, pies, tables and method notes. Run `make annual-report-pdf YEAR=YYYY` after changing any of those.
-- **Figures** come from `data/accounts/`, `data/visitors/` and `data/research/` (`YYYY.yaml`). The year's own words are in the front matter of `content/annual-reports/YYYY/index.md`: `portrait`, `visitors_note`, `highlights`. `<!--more-->` in the foreword sets where "Keep reading" cuts it.
+- **Figures** come from `data/accounts/`, `data/visitors/` and `data/research/` (`YYYY.yaml`). The year's own words are in the front matter of `content/annual-reports/YYYY/index.md`: `portrait`, `visitors_note`, `highlights`. `project` (`name`, `note`) sets what the report calls the project, and so the PDF's file name (2025 is Gregory MS; leave it out for today's name, see `partials/accounts/project.html`). `<!--more-->` in the foreword sets where "Keep reading" cuts it.
 
 ### Inside the theme (`themes/brain-regeneration/`)
 

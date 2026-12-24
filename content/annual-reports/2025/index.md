@@ -1,7 +1,10 @@
 ---
-title: "Annual review of 2025"
-description: "Donations and expenses of the Brain Regeneration Observatory in 2025."
+title: "Gregory MS annual review of 2025"
+description: "Donations and expenses of Gregory MS in 2025."
 year: 2025
+project: # what the project was called that year; leave out for today's name
+  name: Gregory MS
+  note: In 2025 the project was called Gregory MS. It became Brain Regeneration in April 2026.
 date: 2026-12-20
 portrait:
   image: images/annual-reports/bruno-amaral.jpg
@@ -9,8 +12,8 @@ portrait:
   alt: Bruno Amaral smiling, with headphones around his neck
 visitors_note: Three in four came in the second half of the year.
 highlights:
-  - title: We rely on Lisbon Collective
-    text: Bruno Amaral founded the company. Without its €210,00, donations would have paid for 66% of our expenses.
+  - title: We relied on Lisbon Collective
+    text: Bruno Amaral founded the company in 2022. Without its €210,00, donations would have paid for 66% of our expenses.
   - title: We made changes to allow monthly donations
     text: Donors can now give every month. In 2025, all 10 payments were one-off.
   - title: We reached a wider audience

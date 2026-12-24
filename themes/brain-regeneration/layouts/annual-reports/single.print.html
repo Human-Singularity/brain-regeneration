@@ -1,24 +1,27 @@
 {{- /* A4 print edition of an annual report. `make annual-report-pdf YEAR=YYYY` prints this page
-     to static/reports/brain-regeneration-annual-review-YYYY.pdf with headless Chrome. */ -}}
+     to static/reports/ with headless Chrome, under the name in the "report-pdf" meta tag. */ -}}
 {{- $l := partial "accounts/ledger.html" . -}}
+{{- $project := partial "accounts/project.html" .Params.year -}}
 {{- $mascot := resources.Get "images/gregory-mascot.svg" -}}
 <!DOCTYPE html>
 <html lang="en-GB">
 <head>
 	<meta charset="utf-8">
-	<title>Brain-Regeneration Annual Review of {{ .Params.year }}</title>
+	<title>{{ $project.name }} Annual Review of {{ .Params.year }}</title>
 	<meta name="robots" content="noindex">
+	<meta name="report-pdf" content="{{ $project.pdf }}">
 	<link rel="canonical" href="{{ .Permalink }}">
 	<link rel="stylesheet" href="{{ "css/annual-reports.css" | relURL }}">
 	<link rel="stylesheet" href="{{ "css/annual-reports-print.css" | relURL }}">
-	<style>@page { @bottom-left { content: "Brain-Regeneration Annual Review of {{ .Params.year }}"; } }</style>
+	<style>@page { @bottom-left { content: "{{ $project.name }} Annual Review of {{ .Params.year }}"; } }</style>
 </head>
 <body class="ar-print">
 	<section class="ar-cover">
 		<div class="ar-cover-top">
-			<p class="ar-cover-kicker">Brain-Regeneration</p>
+			<p class="ar-cover-kicker">{{ $project.name }}</p>
 			<h1>Annual Review<br>of {{ .Params.year }}</h1>
 			<p class="ar-cover-sub">Donations and expenses</p>
+			{{- with $project.note }}<p class="ar-cover-note">{{ . }} This report was produced in {{ $.Date.Format "January 2006" }}.</p>{{ end }}
 		</div>
 		{{- with $mascot }}<img class="ar-cover-mascot" src="{{ .RelPermalink }}" alt="">{{ end }}
 		<div class="ar-cover-foot">

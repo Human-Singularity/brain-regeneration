@@ -65,6 +65,7 @@ body.ar-print {
 .ar-cover-kicker { font-family: 'Inter', sans-serif; font-size: 12pt; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; margin: 0 0 6mm; opacity: 0.9; }
 .ar-cover h1 { color: #FFFFFF; font-size: 44pt; font-weight: 700; letter-spacing: -0.01em; margin: 0; }
 .ar-cover-sub { font-family: 'Source Serif 4', serif; font-style: italic; font-size: 16pt; margin: 6mm 0 0; }
+.ar-cover-note { font-family: 'Inter', sans-serif; font-size: 10pt; line-height: 1.5; max-width: 90mm; margin: 8mm 0 0; }
 .ar-cover-mascot { width: 62mm; align-self: flex-end; }
 .ar-cover-foot { font-family: 'Inter', sans-serif; font-size: 9pt; color: #1A6B6A; }
 .ar-cover-foot p { margin: 0 0 1mm; }

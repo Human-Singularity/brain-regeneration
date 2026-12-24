@@ -172,7 +172,7 @@
 {{ with .Params.annual_report }}{{ $year := . }}{{ with site.GetPage (printf "/annual-reports/%v" $year) }}
 <aside class="report-strip" aria-label="Annual report">
     <div class="container">
-        <p><strong>Annual report {{ $year }}</strong> See what it cost to run the observatory, and who covered it.</p>
+        <p><strong>Annual report {{ $year }}</strong> See what it cost to run the project, and who covered it.</p>
         <a href="{{ .RelPermalink }}" data-umami-event="Homepage: Annual Report" data-umami-event-year="{{ $year }}">Read the report &rarr;</a>
     </div>
 </aside>

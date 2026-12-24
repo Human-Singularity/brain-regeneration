@@ -3,7 +3,7 @@
 {{- $downloads := .downloads -}}
 <ul>
 	<li>Donations are every successful payment to the {{ $l.organisation }}'s Stripe account in {{ $l.year }}, net of refunds. Stripe's fees appear under expenses, from Stripe's monthly fee invoices.</li>
-	<li>Expenses are the invoices of the suppliers that run the observatory, dated in {{ $l.year }}. Costs the {{ $l.organisation }} pays for its other projects are left out.</li>
+	<li>Expenses are the invoices of the suppliers that run {{ (partial "accounts/project.html" $l.year).run }}, dated in {{ $l.year }}. Costs the {{ $l.organisation }} pays for its other projects are left out.</li>
 	{{- if $downloads }}
 	<li>The invoices offered for download are copies with addresses, email addresses, card digits and account numbers removed.</li>
 	{{- end }}

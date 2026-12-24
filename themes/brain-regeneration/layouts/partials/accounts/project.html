@@ -1,0 +1,16 @@
+{{- /* What the project was called in a report's year. Reports from before the change of name set
+     `project` (name, note) in their front matter; the rest get today's name. Context: the year.
+     Returns name (titles), subject (starts a sentence), run (what the suppliers run), note, and
+     pdf (path of the PDF). */ -}}
+{{- $year := . -}}
+{{- $name := "Brain-Regeneration" -}}
+{{- $subject := "The observatory" -}}
+{{- $run := "the observatory" -}}
+{{- $note := "" -}}
+{{- with site.GetPage (printf "/annual-reports/%v" $year) }}{{ with .Params.project -}}
+{{- $name = .name -}}
+{{- $subject = .name -}}
+{{- $run = .name -}}
+{{- $note = .note -}}
+{{- end }}{{ end -}}
+{{- return dict "name" $name "subject" $subject "run" $run "note" $note "pdf" (printf "/reports/%s-annual-review-%v.pdf" (urlize $name) $year) -}}
