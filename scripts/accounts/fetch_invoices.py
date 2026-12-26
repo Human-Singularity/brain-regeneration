@@ -12,7 +12,7 @@ downloads each document from Paperless (PAPERLESS_URL, PAPERLESS_TOKEN) and
 writes static/reports/invoices/YYYY/<invoice_file>.
 
 These files are public, so the originals are never saved. Addresses, email
-addresses, card digits, account IDs, links and metadata are removed from the copy
+addresses, card digits, account IDs, barcodes, links and metadata are removed from the copy
 (not just covered). A document is refused if any of them is still there
 afterwards, or if no address was found in it: every invoice has one, so that
 means its layout is new and someone has to look at it.
@@ -41,7 +41,14 @@ PRIVATE = [
     r"\bacct_\w+",
     r"\bdo:team:[\w-]+",
     r"\b\d{12,}\b",                                    # bank account numbers
+    r"\b\d{3}\.\d{2}\.\d{6}-\d\b",                     # Banco Montepio account number
+    r"(?<![-/\d])0\d{9}\b",                            # and client number (not the invoice number)
+    r"\(\d{10,}[A-Z]\d+\)",                           # and the postal code bars: postcode and door
 ]
+# The line printed under Banco Montepio's barcode, which holds the client number
+BARCODE = re.compile(r"^\s*\d{3} \d{10} \d\d\b")
+# Two random numbers in every PDF, new each time it is saved
+FILE_ID = re.compile(rb"/ID\s*\[(?:\s*(?:<[0-9A-Fa-f]*>|\((?:\\.|[^\\)])*\))){2}\s*\]", re.S)
 RULES = [(re.compile(p, re.I), i < len(ADDRESS)) for i, p in enumerate(ADDRESS + PRIVATE)]
 
 
@@ -55,9 +62,14 @@ def lines(page):
 
 def clean(data, title):
     doc = pymupdf.open(stream=data, filetype="pdf")
-    addresses = 0
+    addresses, barcodes = 0, []
     for page in doc:
         for text, boxes in lines(page):
+            if BARCODE.search(text):
+                # Everything on the line, and the bars just above it
+                bars = pymupdf.Rect(boxes[0].x0 - 5, boxes[0].y0 - 6, page.rect.x1, boxes[0].y1)
+                page.add_redact_annot(bars, fill=(.85, .85, .85))
+                barcodes.append((page.number, bars))
             for rule, is_address in RULES:
                 for m in rule.finditer(text):
                     start, end = m.span(m.lastindex or 0)
@@ -72,8 +84,12 @@ def clean(data, title):
             page.delete_link(link)
         for annot in list(page.annots()):
             page.delete_annot(annot)
+        for field in list(page.widgets()):
+            page.delete_widget(field)
     for name in doc.embfile_names():
         doc.embfile_del(name)
+    if doc.xref_get_key(doc.pdf_catalog(), "AcroForm")[0] != "null":
+        doc.xref_set_key(doc.pdf_catalog(), "AcroForm", "null")  # a digital signature, void once the file changes
     doc.set_metadata({"title": title})
     doc.del_xml_metadata()
     out = doc.tobytes(garbage=4, deflate=True, clean=True)
@@ -82,6 +98,7 @@ def clean(data, title):
     again = pymupdf.open(stream=out, filetype="pdf")
     left = [rule.pattern for page in again for text, _ in lines(page) for rule, _ in RULES if rule.search(text)]
     left += ["link" for page in again if page.get_links()]
+    left += ["barcode" for n, bars in barcodes if again[n].get_text(clip=bars).strip()]
     if not addresses:
         left.append("no address found")
     return out, left
@@ -114,8 +131,11 @@ def main():
                 (folder / name).unlink(missing_ok=True)
                 print(f"REFUSED {name} (Paperless {document}): {', '.join(sorted(set(left)))}")
                 continue
-            (folder / name).write_bytes(out)
             written += 1
+            # Leave a published copy alone unless something in it changed
+            old = folder / name
+            if not old.exists() or FILE_ID.sub(b"", old.read_bytes()) != FILE_ID.sub(b"", out):
+                old.write_bytes(out)
         for old in folder.glob("*.pdf"):
             if old.name not in files:
                 print(f"not in the ledger, delete it by hand: {old.relative_to(ROOT)}")

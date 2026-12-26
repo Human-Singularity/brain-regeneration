@@ -110,6 +110,7 @@ body.ar-print {
 .ar-print .ar-table thead { display: table-header-group; }
 .ar-print .ar-table tr { break-inside: avoid; }
 .ar-print .ar-table--rollup { break-inside: avoid; }
+.ar-print .ar-table--expenses td:nth-child(2) { white-space: nowrap; }
 .ar-print .ar-gaps { break-inside: avoid; }
 .ar-print #contacts { break-inside: avoid; }
 .ar-print .ar-contacts div { padding: 1.6mm 0; }

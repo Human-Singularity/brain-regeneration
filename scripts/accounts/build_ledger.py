@@ -31,7 +31,7 @@ HERE = Path(__file__).parent
 INPUTS = ROOT / "reports/inputs"
 RULES = yaml.safe_load((HERE / "rules.yaml").read_text())
 FX_CACHE = INPUTS / "fx-cache.json"
-CATEGORIES = ["hosting", "email", "domain", "fees"]
+CATEGORIES = ["hosting", "email", "domain", "fees", "bank"]
 
 
 # ── Helpers ──────────────────────────────────────────────────────────────────
@@ -156,7 +156,7 @@ def expenses_for(year, snapshot, last_month, fx_cache):
             # Lines split out of the invoice (rules.yaml line_items), then the rest.
             doc_rule = (RULES.get("documents") or {}).get(d["id"], {})
             # Name of its public copy (fetch_invoices.py); numbered if two share a date
-            stem = f"{d['created']}-{supplier.lower()}-{d['document_type']}"
+            stem = f"{d['created']}-{supplier.lower().replace(' ', '-')}-{d['document_type']}"
             name, n = f"{stem}.pdf", 2
             while name in files:
                 name, n = f"{stem}-{n}.pdf", n + 1

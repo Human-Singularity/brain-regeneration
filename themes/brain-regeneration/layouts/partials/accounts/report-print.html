@@ -47,7 +47,7 @@
 			<span class="ar-figure-note">{{ $s.invoices_count }} invoices</span>
 		</div>
 		<div class="ar-figure">
-			<span class="ar-figure-value">{{ if ge $s.balance 0 }}+{{ end }}{{ partial "accounts/money.html" (dict "n" $s.balance) }}</span>
+			<span class="ar-figure-value">{{ if $s.covered }}+{{ end }}{{ partial "accounts/money.html" (dict "n" (math.Abs $s.balance)) }}</span>
 			<span class="ar-figure-label">{{ if $s.covered }}Surplus{{ else }}Shortfall{{ end }}</span>
 			<span class="ar-figure-note">{{ if $s.covered }}Donations covered all costs{{ else }}Costs exceeded donations{{ end }}</span>
 		</div>
@@ -86,7 +86,7 @@
 
 <section class="ar-section" id="expenses">
 	<h2>Operational expenses</h2>
-	<p>{{ (partial "accounts/project.html" $l.year).subject }} spent <strong>{{ partial "accounts/money.html" (dict "n" $s.expenses_total) }}</strong> in {{ $l.year }}{{ if not $l.complete }} up to {{ $through | time.Format "2 January" }}{{ end }}. All of which was meant to keep the service running: the servers behind the GregoryAi database and API, the email service that delivers newsletters and alerts, the domain, and the fees Stripe charges on each transaction.</p>
+	<p>{{ (partial "accounts/project.html" $l.year).subject }} spent <strong>{{ partial "accounts/money.html" (dict "n" $s.expenses_total) }}</strong> in {{ $l.year }}{{ if not $l.complete }} up to {{ $through | time.Format "2 January" }}{{ end }}. All of which was meant to keep the service running: the servers behind the GregoryAi database and API, the email service that delivers newsletters and alerts, the domain, and the fees charged by Stripe on each transaction and by the bank for the account and debit card.</p>
 	{{ partial "accounts/pies.html" (dict "ledger" $l) }}
 	{{ partial "accounts/chart.html" $l }}
 
@@ -99,7 +99,7 @@
 
 <section class="ar-section" id="donations">
 	<h2>Who donated</h2>
-	<p>{{ $s.donors_count }} donor{{ if ne $s.donors_count 1 }}s{{ end }} gave {{ partial "accounts/money.html" (dict "n" $s.donations_total) }} in {{ $s.donations_count }} payments through Stripe. Lisbon Collective covered {{ partial "accounts/money.html" (dict "n" $s.donations_organisation) }}{{ if gt $s.donations_monthly 0 }}, including {{ partial "accounts/money.html" (dict "n" $s.donations_monthly) }} in monthly supporter subscriptions{{ end }}; individuals gave {{ partial "accounts/money.html" (dict "n" $s.donations_individual) }}. {{ if $s.covered }}Donations covered every cost of the year, leaving {{ partial "accounts/money.html" (dict "n" $s.balance) }} for the next.{{ else }}Donations did not cover the year's costs, leaving a shortfall of {{ partial "accounts/money.html" (dict "n" (math.Abs $s.balance)) }}.{{ end }}</p>
+	<p>{{ $s.donors_count }} donor{{ if ne $s.donors_count 1 }}s{{ end }} gave {{ partial "accounts/money.html" (dict "n" $s.donations_total) }} in {{ $s.donations_count }} payments through Stripe. Lisbon Collective covered {{ partial "accounts/money.html" (dict "n" $s.donations_organisation) }}{{ if gt $s.donations_monthly 0 }}, including {{ partial "accounts/money.html" (dict "n" $s.donations_monthly) }} in monthly supporter subscriptions{{ end }}; individuals gave {{ partial "accounts/money.html" (dict "n" $s.donations_individual) }}. {{ if $s.covered }}Donations covered every cost of the year, leaving {{ partial "accounts/money.html" (dict "n" $s.balance) }} for the next.{{ else }}Donations did not cover the year's costs, leaving a shortfall of {{ partial "accounts/money.html" (dict "n" (math.Abs $s.balance)) }}{{ with $p.Params.shortfall }}, which was {{ . }}{{ end }}.{{ end }}</p>
 
 	{{- /* One row per donor, then the full list */ -}}
 	{{- $byDonor := dict -}}

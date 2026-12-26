@@ -16,7 +16,7 @@ known_tax_ids:
   - "517182556"   # the other Postmark account (not a Brain-Regeneration cost)
 
 # Suppliers whose invoices are Brain-Regeneration expenses.
-#   category      rollup group: domain, email, fees, hosting
+#   category      rollup group: bank, domain, email, fees, hosting
 #   monthly       expect one charge a month; a month with no priced document is reported as a gap
 #   buyer_tax_id  only documents billed to this tax ID count
 #   title_excludes  documents whose title contains one of these are another account's
@@ -39,6 +39,12 @@ suppliers:
     # PENN4MAF is a second Stripe account, not the Human Singularity one (ZFRKCVM9).
     title_excludes:
       - PENN4MAF
+  Banco Montepio:
+    category: bank
+    description: Bank account and debit card fees
+    monthly: true
+    # Lisbon Collective has an account at the same bank.
+    buyer_tax_id: "517563363"
 
 # Per-document rules, keyed by Paperless document ID.
 #   include      take the document even though it lacks the non-profit tag
@@ -52,9 +58,9 @@ documents:
   3768:   # Cloudflare, 29 June 2025: renewal Jul 2025 to Jul 2026, $10.44, in Lisbon Collective's books
     include: true
     description: brain-regeneration.com domain renewal (paid by Lisbon Collective)
-  4855:   # Cloudflare, 29 June 2026: renewal Jul 2026 to Jul 2027, $10.46, in Lisbon Collective's books
+  4855:   # Cloudflare, 29 June 2026: renewal Jul 2026 to Jul 2027, $10.46, billed to the non-profit
     include: true
-    description: brain-regeneration.com domain renewal (paid by Lisbon Collective)
+    description: brain-regeneration.com domain renewal
   4064:   # Cloudflare, 19 October 2025: human-singularity.org, two years (Oct 2025 to Oct 2027)
     # The non-profit's own website. All of it counts in 2025, the year it was invoiced.
     description: human-singularity.org domain, two years (the non-profit's own website)

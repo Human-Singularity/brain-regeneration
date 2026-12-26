@@ -10,10 +10,11 @@ portrait:
   image: images/annual-reports/bruno-amaral.jpg
   name: Bruno Amaral
   alt: Bruno Amaral smiling, with headphones around his neck
+shortfall: split between the donors # who made up the difference; reads after the amount
 visitors_note: Three in four came in the second half of the year.
 highlights:
   - title: We relied on Lisbon Collective
-    text: Bruno Amaral founded the company in 2022. Without its €210,00, donations would have paid for 66% of our expenses.
+    text: Bruno Amaral founded the company in 2022. Without its €210,00, donations would have paid for 55% of our expenses.
   - title: We made changes to allow monthly donations
     text: Donors can now give every month. In 2025, all 10 payments were one-off.
   - title: We reached a wider audience

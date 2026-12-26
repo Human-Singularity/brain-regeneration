@@ -39,6 +39,12 @@ TOTAL_RE = re.compile(
 )
 
 DATE_RE = re.compile(r"(?:Date of issue|Invoice date|Payment date):?\s+([A-Z][a-z]{2})[a-z]*\.? (\d{1,2}), (\d{4})", re.IGNORECASE)
+# Banco Montepio's monthly invoices: "Fatura FT CEMG2025B1/0000742170", the period and
+# then the issue date ("2025-01-01 a 2025-01-31 2025-01-31"), "Total da Fatura 7,38 EUR".
+PT_NUMBER_RE = re.compile(r"\bFatura (FT \w+/\d+)")
+PT_DATE_RE = re.compile(r"\d{4}-\d\d-\d\d a \d{4}-\d\d-\d\d\s+(\d{4}-\d\d-\d\d)")
+PT_TOTAL_RE = re.compile(r"\bTotal da Fatura\s+(\d[\d.]*,\d\d)\s+EUR\b")
+
 NUMBER_RE = re.compile(r"(?:Invoice number|\bID):?\s+((?=[A-Z0-9-]*\d)[A-Z0-9-]{6,})", re.IGNORECASE)
 
 
@@ -61,6 +67,9 @@ def get_all(base, token, path):
 
 
 def parse_total(text):
+    m = PT_TOTAL_RE.search(text or "")
+    if m:
+        return f"EUR{float(m.group(1).replace('.', '').replace(',', '.')):.2f}"
     m = TOTAL_RE.search(text or "")
     if not m:
         return None
@@ -76,6 +85,9 @@ def parse_total(text):
 
 def parse_date(text):
     """The date printed on the document. Paperless's own date is often the day it was filed."""
+    m = PT_DATE_RE.search(text or "")
+    if m:
+        return m.group(1)
     m = DATE_RE.search(text or "")
     return dt.datetime.strptime(" ".join(m.groups()).title(), "%b %d %Y").date().isoformat() if m else None
 
@@ -128,7 +140,7 @@ def main():
             "id": d["id"],
             "created": parse_date(content) or d["created"][:10],
             "filed": d["created"][:10],
-            "number": (NUMBER_RE.search(content) or [None, None])[1],
+            "number": (PT_NUMBER_RE.search(content) or NUMBER_RE.search(content) or [None, None])[1],
             "correspondent": corr.get(d["correspondent"], ""),
             "document_type": types.get(d["document_type"], ""),
             "title": d["title"],

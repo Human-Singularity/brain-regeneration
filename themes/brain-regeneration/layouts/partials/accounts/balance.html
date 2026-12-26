@@ -1,6 +1,8 @@
 {{- /* Donations and expenses as two bars on one scale, so the gap between them is the result
-     of the year. Context: the ledger. */ -}}
+     of the year. A year that ends short can say who made up the difference: `shortfall` in the
+     front matter of its report. Context: the ledger. */ -}}
 {{- $s := .summary -}}
+{{- $short := "" }}{{ with site.GetPage (printf "/annual-reports/%v" .year) }}{{ $short = .Params.shortfall }}{{ end -}}
 {{- $gap := math.Abs $s.balance -}}
 {{- $gapText := partial "accounts/money.html" (dict "n" $gap) -}}
 {{- $total := partial "accounts/money.html" (dict "n" $s.donations_total) -}}
@@ -19,7 +21,7 @@
 	<ul class="ar-balance-key">
 		<li><strong>{{ $given }}</strong>{{ $people }} individual{{ if ne $people 1 }}s{{ end }}</li>
 		{{- if gt $s.donations_organisation 0.0 }}<li><strong>{{ $org }}</strong>Lisbon Collective</li>{{ end }}
-		{{- if not $s.covered }}<li><strong>{{ $gapText }}</strong>not covered</li>{{ end }}
+		{{- if not $s.covered }}<li><strong>{{ $gapText }}</strong>{{ $short | default "not covered" }}</li>{{ end }}
 	</ul>
 	<div class="ar-balance-head"><h2>Expenses paid</h2><span>{{ $spent }}</span></div>
 	<div class="ar-balance-bar" aria-hidden="true">
@@ -27,7 +29,7 @@
 		{{- if and $s.covered (gt $gap 0.0) }}<span class="is-gap" style="flex-grow: {{ $gap | safeCSS }}"></span>{{ end }}
 	</div>
 	<ul class="ar-balance-key">
-		<li><strong>{{ $s.invoices_count }} invoices</strong>Servers, email, domain and payment fees</li>
+		<li><strong>{{ $s.invoices_count }} invoices</strong>Servers, email, domain, payment and bank fees</li>
 		{{- if and $s.covered (gt $gap 0.0) }}<li><strong>{{ $gapText }}</strong>left for {{ add .year 1 }}</li>{{ end }}
 	</ul>
 </div>

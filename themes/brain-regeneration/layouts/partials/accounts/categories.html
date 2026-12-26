@@ -1,5 +1,5 @@
 {{- /* Expense categories in stacking order, with the chart colour and a short description of each.
-     The four colours pass the dataviz palette validator (CVD-separated, >= 3:1 on white).
+     Neighbouring colours in the chart stay apart for colour-blind readers, and all are >= 3:1 on white.
      Context: the ledger. The domain description comes from the year's own invoices: the domain
      each description starts with, then any charge named in rules.yaml (chart_label). */ -}}
 {{- $domains := slice -}}{{- $extras := slice -}}
@@ -13,4 +13,5 @@
 	(dict "key" "email" "label" "Email" "color" "#C9731C" "what" "The service that delivers newsletters and alerts")
 	(dict "key" "domain" "label" "Domain" "color" "#5574C2" "what" $what)
 	(dict "key" "fees" "label" "Payment fees" "color" "#A8467A" "what" "What Stripe charges on each transaction")
+	(dict "key" "bank" "label" "Bank fees" "color" "#51389B" "what" "What the bank charges for the account and debit card")
 -}}
