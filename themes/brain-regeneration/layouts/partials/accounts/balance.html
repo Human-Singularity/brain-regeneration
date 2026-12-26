@@ -1,8 +1,8 @@
 {{- /* Donations and expenses as two bars on one scale, so the gap between them is the result
-     of the year. A year that ends short can say who made up the difference: `shortfall` in the
+     of the year. A year that ends short can say how the difference was paid: `shortfall` in the
      front matter of its report. Context: the ledger. */ -}}
 {{- $s := .summary -}}
-{{- $short := "" }}{{ with site.GetPage (printf "/annual-reports/%v" .year) }}{{ $short = .Params.shortfall }}{{ end -}}
+{{- $short := "" }}{{ with site.GetPage (printf "/annual-reports/%v" .year) }}{{ $short = .Params.shortfall.label }}{{ end -}}
 {{- $gap := math.Abs $s.balance -}}
 {{- $gapText := partial "accounts/money.html" (dict "n" $gap) -}}
 {{- $total := partial "accounts/money.html" (dict "n" $s.donations_total) -}}
@@ -30,6 +30,7 @@
 	</div>
 	<ul class="ar-balance-key">
 		<li><strong>{{ $s.invoices_count }} invoices</strong>Servers, email, domain, payment and bank fees</li>
-		{{- if and $s.covered (gt $gap 0.0) }}<li><strong>{{ $gapText }}</strong>left for {{ add .year 1 }}</li>{{ end }}
+		{{- if and $s.covered (gt $gap 0.0) }}<li><strong>{{ $gapText }}</strong>{{ if isset $s "closing_balance" }}surplus{{ else }}left for {{ add .year 1 }}{{ end }}</li>{{ end }}
+		{{- with $s.closing_balance }}<li><strong>{{ partial "accounts/money.html" (dict "n" .) }}</strong>carried over to {{ add $.year 1 }}</li>{{ end }}
 	</ul>
 </div>

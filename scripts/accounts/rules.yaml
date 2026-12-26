@@ -79,6 +79,18 @@ excluded_correspondents:
   - Nature Science Technologies
   - johnny five
 
+# Donations by bank transfer, which the Stripe export doesn't have. Take them from the bank
+# statements, and write the donor's name here already hidden: this file is public.
+bank_donations:
+  - date: 2026-02-06
+    amount: 25.00
+    donor: Jo•••
+
+# What the bank account held at the end of each year, from the December statement.
+# The report shows it as the money carried over to the next year.
+closing_balances:
+  2025: 49.56
+
 # Donors shown by organisation name instead of an obfuscated email.
 organisation_donors:
   lisboncollective.com: Lisbon Collective

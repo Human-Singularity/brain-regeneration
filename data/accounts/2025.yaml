@@ -145,6 +145,7 @@ summary:
     bank: 8.2
     expenses: 49.5
   max_month: 289.0
+  closing_balance: 49.56
 donations:
 - date: '2025-03-14'
   amount: 30.0

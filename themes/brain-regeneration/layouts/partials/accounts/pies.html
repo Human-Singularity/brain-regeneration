@@ -8,6 +8,7 @@
 {{- $l := .ledger -}}
 {{- $only := .only | default "" -}}
 {{- $s := $l.summary -}}
+{{- $bank := len (where $l.donations "via" "bank") -}}
 {{- $ramp := slice "#1F3A4D" "#3B5C73" "#5C7F98" "#7E9DB3" "#9DB6C8" -}}
 
 {{- $in := slice -}}
@@ -44,10 +45,10 @@
 		{{- end }}
 	</div>
 	{{- if eq $only "donations" }}
-	<figcaption>Our top donors for {{ $l.year }}. Source: the {{ $l.organisation }}'s Stripe payments.</figcaption>
+	<figcaption>Our top donors for {{ $l.year }}. Source: the {{ $l.organisation }}'s Stripe payments{{ if $bank }} and bank transfers{{ end }}.</figcaption>
 	{{- else if eq $only "expenses" }}
 	<figcaption>Our expenses for {{ $l.year }}. Source: supplier invoices.</figcaption>
 	{{- else }}
-	<figcaption>Our top donors and expenses for {{ $l.year }}. Sources: the {{ $l.organisation }}'s Stripe payments and supplier invoices.</figcaption>
+	<figcaption>Our top donors and expenses for {{ $l.year }}. Sources: the {{ $l.organisation }}'s Stripe payments{{ if $bank }}, bank transfers{{ end }} and supplier invoices.</figcaption>
 	{{- end }}
 </figure>

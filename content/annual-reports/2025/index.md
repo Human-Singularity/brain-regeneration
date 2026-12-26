@@ -10,7 +10,9 @@ portrait:
   image: images/annual-reports/bruno-amaral.jpg
   name: Bruno Amaral
   alt: Bruno Amaral smiling, with headphones around his neck
-shortfall: split between the donors # who made up the difference; reads after the amount
+shortfall: # how the difference was paid, from the bank statements
+  label: paid from existing funds
+  text: It was paid from existing funds, apart from €8,92 for the brain-regeneration.com domain, which Lisbon Collective paid directly.
 visitors_note: Three in four came in the second half of the year.
 highlights:
   - title: We relied on Lisbon Collective

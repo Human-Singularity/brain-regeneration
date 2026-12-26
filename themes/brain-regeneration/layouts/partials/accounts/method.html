@@ -2,7 +2,7 @@
 {{- $l := .ledger -}}
 {{- $downloads := .downloads -}}
 <ul>
-	<li>Donations are every successful payment to the {{ $l.organisation }}'s Stripe account in {{ $l.year }}, net of refunds. Stripe's fees appear under expenses, from Stripe's monthly fee invoices.</li>
+	<li>Donations are every successful payment to the {{ $l.organisation }}'s Stripe account in {{ $l.year }}, net of refunds{{ with where $l.donations "via" "bank" }}, plus donations by bank transfer ({{ len . }} in {{ $l.year }}){{ end }}. Stripe's fees appear under expenses, from Stripe's monthly fee invoices.</li>
 	<li>Expenses are the invoices of the suppliers that run {{ (partial "accounts/project.html" $l.year).run }}, dated in {{ $l.year }}. Costs the {{ $l.organisation }} pays for its other projects are left out.</li>
 	<li>Bank fees are the monthly invoices for the {{ $l.organisation }}'s bank account, counted in full.</li>
 	{{- if $downloads }}

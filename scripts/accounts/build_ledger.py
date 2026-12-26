@@ -78,7 +78,7 @@ def r2(x):
     return round(x + 1e-9, 2)
 
 
-# ── Donations (Stripe) ───────────────────────────────────────────────────────
+# ── Donations (Stripe, plus the bank transfers in rules.yaml) ────────────────
 
 def donations_for(year, stripe_csv):
     rows = []
@@ -99,6 +99,17 @@ def donations_for(year, stripe_csv):
                 "donor": donor,
                 "organisation": donor in RULES["organisation_donors"].values(),
                 "kind": "monthly" if p["Description"].startswith("Subscription") else "one-off",
+            })
+    for p in RULES.get("bank_donations") or []:
+        if p["date"].year == year:
+            rows.append({
+                "date": p["date"].isoformat(),
+                "amount": r2(p["amount"]),
+                "currency": "EUR",
+                "donor": p["donor"],
+                "organisation": p["donor"] in RULES["organisation_donors"].values(),
+                "kind": "one-off",
+                "via": "bank",
             })
     rows.sort(key=lambda r: r["date"])
     return rows
@@ -294,6 +305,10 @@ def main():
             "expenses": expenses,
             "gaps": gaps,
         }
+
+        closing = (RULES.get("closing_balances") or {}).get(year)
+        if closing is not None:
+            ledger["summary"]["closing_balance"] = r2(closing)
 
         out = ROOT / f"data/accounts/{year}.yaml"
         out.parent.mkdir(parents=True, exist_ok=True)
