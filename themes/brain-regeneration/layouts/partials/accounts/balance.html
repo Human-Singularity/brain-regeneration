@@ -1,10 +1,9 @@
-{{- /* Donations and expenses as two bars on one scale, so the gap between them is the result
-     of the year. A year that ends short can say how the difference was paid: `shortfall` in the
-     front matter of its report. Context: the ledger. */ -}}
+{{- /* Donations and expenses as two bars on one scale, so the difference in length is
+     the result of the year. Each bar holds only what its heading says; the money already in the bank
+     comes first and what was left comes last, so a year that ends short is not read as unpaid. Context: the ledger. */ -}}
 {{- $s := .summary -}}
-{{- $short := "" }}{{ with site.GetPage (printf "/annual-reports/%v" .year) }}{{ $short = .Params.shortfall.label }}{{ end -}}
-{{- $gap := math.Abs $s.balance -}}
-{{- $gapText := partial "accounts/money.html" (dict "n" $gap) -}}
+{{- $max := math.Max $s.donations_total $s.expenses_total | math.Max 0.01 -}}
+{{- $width := printf "width: %.2f%%" (mul (div (float $s.donations_total) $max) 100) | safeCSS -}}
 {{- $total := partial "accounts/money.html" (dict "n" $s.donations_total) -}}
 {{- $spent := partial "accounts/money.html" (dict "n" $s.expenses_total) -}}
 {{- $given := partial "accounts/money.html" (dict "n" $s.donations_individual) -}}
@@ -12,25 +11,26 @@
 {{- $people := $s.donors_count -}}
 {{- if gt $s.donations_organisation 0.0 }}{{ $people = sub $people 1 }}{{ end -}}
 <div class="ar-balance">
+	{{- with .bank_account }}
+	<div class="ar-balance-head ar-balance-edge"><h2>Existing funds on 1&nbsp;January</h2><span>{{ partial "accounts/money.html" (dict "n" .opening) }}</span></div>
+	{{- end }}
 	<div class="ar-balance-head"><h2>Donations received</h2><span>{{ $total }}</span></div>
-	<div class="ar-balance-bar" aria-hidden="true">
+	<div class="ar-balance-bar" style="{{ $width }}" aria-hidden="true">
 		<span style="flex-grow: {{ $s.donations_individual | safeCSS }}"></span>
 		{{- if gt $s.donations_organisation 0.0 }}<span class="is-org" style="flex-grow: {{ $s.donations_organisation | safeCSS }}"></span>{{ end }}
-		{{- if not $s.covered }}<span class="is-gap" style="flex-grow: {{ $gap | safeCSS }}"></span>{{ end }}
 	</div>
-	<ul class="ar-balance-key">
+	<ul class="ar-balance-key" style="{{ $width }}">
 		<li><strong>{{ $given }}</strong>{{ $people }} individual{{ if ne $people 1 }}s{{ end }}</li>
 		{{- if gt $s.donations_organisation 0.0 }}<li><strong>{{ $org }}</strong>Lisbon Collective</li>{{ end }}
-		{{- if not $s.covered }}<li><strong>{{ $gapText }}</strong>{{ $short | default "not covered" }}</li>{{ end }}
 	</ul>
 	<div class="ar-balance-head"><h2>Expenses paid</h2><span>{{ $spent }}</span></div>
-	<div class="ar-balance-bar" aria-hidden="true">
-		<span class="is-spent" style="flex-grow: {{ $s.expenses_total | safeCSS }}"></span>
-		{{- if and $s.covered (gt $gap 0.0) }}<span class="is-gap" style="flex-grow: {{ $gap | safeCSS }}"></span>{{ end }}
+	<div class="ar-balance-bar" style="{{ printf "width: %.2f%%" (mul (div (float $s.expenses_total) $max) 100) | safeCSS }}" aria-hidden="true">
+		<span class="is-spent"></span>
 	</div>
 	<ul class="ar-balance-key">
 		<li><strong>{{ $s.invoices_count }} invoices</strong>Servers, email, domain, payment and bank fees</li>
-		{{- if and $s.covered (gt $gap 0.0) }}<li><strong>{{ $gapText }}</strong>{{ if isset $s "closing_balance" }}surplus{{ else }}left for {{ add .year 1 }}{{ end }}</li>{{ end }}
-		{{- with $s.closing_balance }}<li><strong>{{ partial "accounts/money.html" (dict "n" .) }}</strong>carried over to {{ add $.year 1 }}</li>{{ end }}
 	</ul>
+	{{- with .bank_account }}
+	<div class="ar-balance-head ar-balance-edge"><h2>{{ if isset $s "closing_balance" }}Left in the bank for {{ add $.year 1 }}{{ else }}In the bank on {{ time.AsTime .through | time.Format "2 January" }}{{ end }}</h2><span>{{ partial "accounts/money.html" (dict "n" .closing) }}</span></div>
+	{{- end }}
 </div>

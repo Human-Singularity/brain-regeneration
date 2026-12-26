@@ -10,9 +10,7 @@ portrait:
   image: images/annual-reports/bruno-amaral.jpg
   name: Bruno Amaral
   alt: Bruno Amaral smiling, with headphones around his neck
-shortfall: # how the difference was paid, from the bank statements
-  label: paid from existing funds
-  text: It was paid from existing funds, apart from €8,92 for the brain-regeneration.com domain, which Lisbon Collective paid directly.
+shortfall: It was paid from existing funds, apart from €8,92 for the brain-regeneration.com domain, which Lisbon Collective paid directly. # how the difference was paid, for the PDF
 bank_note: "In 2025 there were three other differences: a €20,00 donation from December 2024 arrived in January, Lisbon Collective paid the €8,92 for brain-regeneration.com directly, and the account paid €8,89 for gregory-ai.com, which isn't a cost of this project."
 visitors_note: Three in four came in the second half of the year.
 highlights:

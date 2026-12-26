@@ -36,6 +36,14 @@
 </section>
 {{- end }}
 
+{{- with $p.Params.highlights }}
+<section class="ar-band ar-band--dark" id="highlights">
+	<div class="container">
+		{{ partial "accounts/highlights.html" (dict "year" $l.year "items" .) }}
+	</div>
+</section>
+{{- end }}
+
 {{- with hugo.Data.research }}{{ with index . (string $l.year) }}
 <section class="ar-band ar-band--tint" id="research">
 	<div class="container">
@@ -129,14 +137,6 @@
 		{{- end }}
 	</div>
 </section>
-
-{{- with $p.Params.highlights }}
-<section class="ar-band ar-band--dark" id="highlights">
-	<div class="container">
-		{{ partial "accounts/highlights.html" (dict "year" $l.year "items" .) }}
-	</div>
-</section>
-{{- end }}
 
 <section class="ar-band" id="contacts">
 	<div class="container ar-money-grid">

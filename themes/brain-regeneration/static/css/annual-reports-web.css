@@ -23,22 +23,24 @@
 .ar-hero .ar-hero-lead { font-size: 21px; line-height: 1.5; color: #FFFFFF; margin-bottom: 32px; }
 
 /* Donations against expenses */
-.ar-balance { background: #FFFFFF; color: var(--color-text); border-radius: var(--radius); padding: 32px; font-family: var(--font-heading); }
+.ar-balance { background: #FFFFFF; color: var(--color-text); border-radius: var(--radius); padding: 24px 28px; font-family: var(--font-heading); }
 .ar-balance-head { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; }
-.ar-balance-head h2 { font-size: 16px; color: var(--color-text); margin: 0; }
-.ar-balance-head span { font-size: 28px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.ar-balance-bar { display: flex; gap: 2px; height: 44px; margin: 10px 0; }
+.ar-balance-head h2 { font-size: 15px; font-weight: 600; color: var(--color-text); margin: 0; }
+.ar-balance-head span { font-size: 20px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ar-balance-bar { display: flex; gap: 2px; height: 16px; margin: 8px 0; }
 .ar-balance-bar span { flex: 1 1 0; background: var(--color-primary); }
 .ar-balance-bar span:first-child { border-radius: 4px 0 0 4px; }
 .ar-balance-bar span:last-child { border-radius: 0 4px 4px 0; }
 .ar-balance-bar span:only-child { border-radius: 4px; }
 .ar-balance-bar .is-org { background: #8DBAB8; }
 .ar-balance-bar .is-spent { background: #194E4C; }
-.ar-balance-bar .is-gap { background: var(--color-tint); box-shadow: inset 0 0 0 2px var(--color-primary); }
-.ar-balance-key { display: flex; justify-content: space-between; gap: 16px; list-style: none; padding: 0; margin: 0; font-size: 14px; line-height: 1.4; }
+.ar-balance-key { display: flex; justify-content: space-between; gap: 16px; list-style: none; padding: 0; margin: 0; font-size: 13px; line-height: 1.4; }
+.ar-balance-key[style] { min-width: 75%; } /* follows its bar, but keeps room for the names */
 .ar-balance-key strong { display: block; font-weight: 600; }
 .ar-balance-key li:last-child:not(:first-child) { text-align: right; }
-.ar-balance-key + .ar-balance-head { margin-top: 28px; padding-top: 24px; border-top: 1px solid var(--color-border); }
+.ar-balance-head:not(:first-child) { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--color-border); }
+.ar-balance-edge h2 { font-weight: 500; } /* opening and closing balance: they frame the year */
+.ar-balance-edge span { font-size: 16px; }
 
 /* Foreword */
 .ar-foreword-grid { display: grid; grid-template-columns: 300px minmax(0, 720px); gap: 40px 72px; }
@@ -135,7 +137,7 @@
 	.ar-hero { padding: 40px 0 48px; }
 	.ar-hero h1, .ar-accounts-header h1 { font-size: 2.2rem; }
 	.ar-hero .ar-hero-lead { font-size: 19px; }
-	.ar-balance { padding: 24px 20px; }
+	.ar-balance { padding: 20px; }
 	.ar-foreword-grid, .ar-research { grid-template-columns: minmax(0, 1fr); }
 	.ar-portrait img { max-width: 220px; }
 	.ar-foreword-open > p:first-child { font-size: 20px; }
