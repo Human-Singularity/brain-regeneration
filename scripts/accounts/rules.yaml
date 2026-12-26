@@ -86,10 +86,11 @@ bank_donations:
     amount: 25.00
     donor: Jo•••
 
-# What the bank account held at the end of each year, from the December statement.
-# The report shows it as the money carried over to the next year.
-closing_balances:
-  2025: 49.56
+# The bank account over each year, added up from its monthly statements. The statements stay
+# private; the reports show these totals. Once `through` is 31 December, the closing balance is
+# also shown as the money carried over to the next year.
+bank_account:
+  2025: {opening: 125.46, money_in: 580.37, money_out: 656.27, closing: 49.56, through: 2025-12-31}
 
 # Donors shown by organisation name instead of an obfuscated email.
 organisation_donors:

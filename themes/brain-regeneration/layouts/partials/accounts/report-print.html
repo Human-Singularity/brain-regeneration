@@ -122,6 +122,13 @@
 	{{ partial "accounts/donations-table.html" $l }}
 </section>
 
+{{- with $l.bank_account }}
+<section class="ar-section" id="bank">
+	<h2>The bank account in {{ $l.year }}</h2>
+	{{ partial "accounts/bank.html" $l }}
+</section>
+{{- end }}
+
 <section class="ar-section ar-notes" id="method">
 	<h2>How donations and expenses are calculated</h2>
 	{{ partial "accounts/method.html" (dict "ledger" $l "downloads" false) }}

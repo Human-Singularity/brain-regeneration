@@ -36,6 +36,12 @@
 				{{ partial "accounts/donations-table.html" . }}
 			</section>
 		</div>
+		{{- if .bank_account }}
+		<section class="ar-section" id="bank">
+			<h2>The bank account in {{ .year }}</h2>
+			<div class="ar-records-grid">{{ partial "accounts/bank.html" . }}</div>
+		</section>
+		{{- end }}
 		<section class="ar-section" id="invoices">
 			<h2>Every invoice</h2>
 			{{ partial "accounts/invoices-table.html" (dict "ledger" . "downloads" true) }}

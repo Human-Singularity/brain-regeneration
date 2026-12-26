@@ -704,3 +704,9 @@ expenses:
   rate: 1.0
   amount_eur: 8.2
 gaps: []
+bank_account:
+  opening: 125.46
+  money_in: 580.37
+  money_out: 656.27
+  closing: 49.56
+  through: '2025-12-31'

@@ -1,0 +1,22 @@
+{{- /* The bank account over the year, from its statements, and why it differs from the report's
+     totals. Statements are never published: they name donors and show the account's details.
+     The figures come from rules.yaml (bank_account); the year's own words are `bank_note` in the
+     front matter of its report. Context: the ledger. */ -}}
+{{- $l := . -}}
+{{- with .bank_account }}
+{{- $through := time.AsTime .through -}}
+{{- $partial := ne ($through | time.Format "01-02") "12-31" -}}
+{{- $money := "accounts/money.html" -}}
+<div class="ar-table-wrap"><table class="ar-table ar-table--bank">
+	<tbody>
+		<tr><th scope="row">Balance on 1 January</th><td class="num">{{ partial $money (dict "n" .opening) }}</td></tr>
+		<tr><th scope="row">Money in</th><td class="num">{{ partial $money (dict "n" .money_in) }}</td></tr>
+		<tr><th scope="row">Money out</th><td class="num">{{ partial $money (dict "n" (mul .money_out -1)) }}</td></tr>
+	</tbody>
+	<tfoot><tr><th scope="row">Balance on {{ $through | time.Format "2 January" }}</th><td class="num">{{ partial $money (dict "n" .closing) }}</td></tr></tfoot>
+</table></div>
+<div class="ar-notes">
+	<p>These figures come from the bank statements of the {{ $l.organisation }}{{ if $partial }}, up to {{ $through | time.Format "2 January 2006" }}{{ end }}. We don't publish the statements because they can name donors.</p>
+	<p>They differ from the totals in this report because {{ if $partial }}the report includes later payments, {{ end }}Stripe takes its fees before paying out, and the bank's exchange rates aren't the same as the reference rates we use.{{ with site.GetPage (printf "/annual-reports/%v" $l.year) }}{{ with .Params.bank_note }} {{ . }}{{ end }}{{ end }}</p>
+</div>
+{{- end }}

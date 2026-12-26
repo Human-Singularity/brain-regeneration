@@ -92,6 +92,9 @@ body.ar-print {
 .ar-print .ar-section { margin-bottom: 10mm; }
 .ar-print #key-figures { break-inside: avoid; } /* shares a page with a short foreword */
 .ar-print #expenses, .ar-print #donations, .ar-print #method { break-before: page; }
+.ar-print #bank + #method { break-before: auto; break-inside: avoid; } /* the bank account starts that page */
+.ar-print #bank, .ar-print #bank + #method { margin-bottom: 6mm; } /* so the contacts still fit below them */
+.ar-print #bank .ar-notes p { margin: 2.5mm 0 0; }
 .ar-print .ar-figures { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 3mm; }
 .ar-print .ar-figures--three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .ar-print .ar-figure { break-inside: avoid; padding: 3.5mm; border-radius: 2mm; }
@@ -109,7 +112,7 @@ body.ar-print {
 .ar-print .ar-table th, .ar-print .ar-table td { padding: 1.6mm 2.4mm; }
 .ar-print .ar-table thead { display: table-header-group; }
 .ar-print .ar-table tr { break-inside: avoid; }
-.ar-print .ar-table--rollup { break-inside: avoid; }
+.ar-print .ar-table--rollup, .ar-print #bank { break-inside: avoid; }
 .ar-print .ar-table--expenses td:nth-child(2) { white-space: nowrap; }
 .ar-print .ar-gaps { break-inside: avoid; }
 .ar-print #contacts { break-inside: avoid; }

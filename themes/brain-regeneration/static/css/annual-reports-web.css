@@ -126,6 +126,7 @@
 }
 @media (max-width: 991px) {
 	.ar-hero-grid, .ar-visitors-grid, .ar-money-grid, .ar-records-grid { grid-template-columns: minmax(0, 1fr); }
+	#bank .ar-notes { margin-top: 20px; }
 	.ar-foreword-grid { grid-template-columns: 220px minmax(0, 1fr); gap: 32px 48px; }
 }
 @media (max-width: 767px) {

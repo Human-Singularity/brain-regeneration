@@ -306,9 +306,16 @@ def main():
             "gaps": gaps,
         }
 
-        closing = (RULES.get("closing_balances") or {}).get(year)
-        if closing is not None:
-            ledger["summary"]["closing_balance"] = r2(closing)
+        bank = (RULES.get("bank_account") or {}).get(year)
+        if bank:
+            if abs(bank["opening"] + bank["money_in"] - bank["money_out"] - bank["closing"]) > 0.005:
+                sys.exit(f"bank_account {year} in rules.yaml does not add up")
+            before = RULES["bank_account"].get(year - 1)
+            if before and before["closing"] != bank["opening"]:
+                sys.exit(f"bank_account {year} does not open with the closing balance of {year - 1}")
+            ledger["bank_account"] = {**bank, "through": bank["through"].isoformat()}
+            if bank["through"] == dt.date(year, 12, 31):
+                ledger["summary"]["closing_balance"] = r2(bank["closing"])
 
         out = ROOT / f"data/accounts/{year}.yaml"
         out.parent.mkdir(parents=True, exist_ok=True)

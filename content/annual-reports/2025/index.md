@@ -13,6 +13,7 @@ portrait:
 shortfall: # how the difference was paid, from the bank statements
   label: paid from existing funds
   text: It was paid from existing funds, apart from €8,92 for the brain-regeneration.com domain, which Lisbon Collective paid directly.
+bank_note: "In 2025 there were three other differences: a €20,00 donation from December 2024 arrived in January, Lisbon Collective paid the €8,92 for brain-regeneration.com directly, and the account paid €8,89 for gregory-ai.com, which isn't a cost of this project."
 visitors_note: Three in four came in the second half of the year.
 highlights:
   - title: We relied on Lisbon Collective
