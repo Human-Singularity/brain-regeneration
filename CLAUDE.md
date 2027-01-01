@@ -8,7 +8,7 @@ A [Hugo](https://gohugo.io/) **extended** static site — the **Brain Regenerati
 
 - **Production domain:** `brain-regeneration.com` (`baseURL` in `hugo.toml`)
 - **Git remote:** `Human-Singularity/brain-regeneration`
-- **Hugo:** extended required (themes/styling). Minimum **v0.170.1** (the `+withdeploy` build; Homebrew's `hugo` is one), declared in `hugo.toml` as `[module.hugoVersion] min` (an older Hugo prints a "not compatible" WARN but still builds, so watch for it). The Cloudflare Pages build is pinned to `HUGO_VERSION=0.170.1` (updated 2026-11-30). Keep the two in step.
+- **Hugo:** extended required (themes/styling). Minimum **v0.174.0** (the `+withdeploy` build; Homebrew's `hugo` is one), declared in `hugo.toml` as `[module.hugoVersion] min` (an older Hugo prints a "not compatible" WARN but still builds, so watch for it). The Cloudflare Pages build is pinned to `HUGO_VERSION=0.174.0` (updated 2027-01-01). Keep the two in step.
 
 ## We work on the frontend; the backend is GregoryAi
 

@@ -13,7 +13,7 @@ timeZone = "Europe/Lisbon"
 
 # An older Hugo prints a "not compatible" warning (it does not stop the build). Keep in step with HUGO_VERSION on Cloudflare Pages.
 [module.hugoVersion]
-  min = "0.170.1"
+  min = "0.174.0"
 
 [markup]
   defaultMarkdownHandler = "goldmark"
